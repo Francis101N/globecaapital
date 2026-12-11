@@ -6,10 +6,10 @@ ini_set('display_errors', 1);
 date_default_timezone_set('America/New_York');
 
 
-    $mysqlUserName      = "";
-    $mysqlPassword      = "";
+    $mysqlUserName      = "globecapital";
+    $mysqlPassword      = "GLOBEcapital@2026";
     $mysqlHostName      = "localhost";
-    $DbName             = "";
+    $DbName             = "globecapital";
     $backup_name        = "mybackup.sql";
     $tables             = "login";
 

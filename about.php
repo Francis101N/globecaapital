@@ -32,6 +32,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css">
 
     <style>
         html {
@@ -655,110 +656,15 @@
 
     </section>
 
+    <?php
+    include('./included/floating-notifications.php');
+    ?>
 
-    <!-- =====================================
-         FOOTER
-    ====================================== -->
+    <!-- FOOTER -->
 
-    <footer class="border-t border-white/10 py-12 px-6">
-
-        <div class="max-w-7xl mx-auto">
-
-            <div class="grid md:grid-cols-3 gap-10 mb-12">
-
-                <!-- BRAND -->
-                <div>
-
-                    <a href="index.html" class="text-2xl font-bold">
-
-                        <span class="gold-text">
-                            GLOBE
-                        </span>
-
-                        CAPITAL
-
-                    </a>
-
-                    <p class="text-gray-500 text-sm leading-7 mt-5 max-w-sm">
-
-                        A thoughtful perspective on investment opportunities,
-                        financial markets and capital growth.
-
-                    </p>
-
-                </div>
-
-
-                <!-- QUICK LINKS -->
-                <div>
-
-                    <h4 class="font-semibold mb-5">
-                        Quick Links
-                    </h4>
-
-                    <div class="space-y-3 text-gray-500 text-sm flex flex-col">
-
-                        <a href="index.html#home" class="hover:text-gold transition">
-                            Home
-                        </a>
-
-                        <a href="about-us" class="hover:text-gold transition">
-                            About Us
-                        </a>
-
-                        <a href="index.html#approach" class="hover:text-gold transition">
-                            Our Approach
-                        </a>
-
-                        <a href="index.html#investment-plans" class="hover:text-gold transition">
-                            Investment Plans
-                        </a>
-
-                        <a href="index.html#contact" class="hover:text-gold transition">
-                            Contact
-                        </a>
-
-                    </div>
-
-                </div>
-
-
-                <!-- DISCLAIMER -->
-                <div>
-
-                    <h4 class="font-semibold mb-5">
-                        Important Information
-                    </h4>
-
-                    <p class="text-gray-500 text-sm leading-7">
-
-                        All investments involve risk. Digital assets can be highly
-                        volatile, and you may lose some or all of your invested capital.
-                        Past performance does not guarantee future results.
-
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- COPYRIGHT -->
-            <div class="border-t border-white/10 pt-7 flex flex-col md:flex-row justify-between gap-4 text-gray-600 text-xs">
-
-                <p>
-                    © <span id="year"></span> Globe Capital Assets. All rights reserved.
-                </p>
-
-                <p>
-                    Invest thoughtfully. Understand the risks.
-                </p>
-
-            </div>
-
-        </div>
-
-    </footer>
+    <?php
+    include('./included/footer.php');
+    ?>
 
 
     <!-- =====================================

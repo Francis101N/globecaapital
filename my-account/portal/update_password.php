@@ -9,385 +9,558 @@ if (!isset($_SESSION['account_user']) || empty($_SESSION['account_user'])) {
   exit;
 }
 
-$que = "select * from registration where username = '" . $_SESSION['account_user'] . "'";
-$res = mysqli_query($conn, $que);
-$row = mysqli_fetch_array($res);
+$username = $_SESSION['account_user'];
+$row = [
+  'passport' => ''
+];
 
+$stmt_user = $conn->prepare("SELECT * FROM registration WHERE username = ? LIMIT 1");
+if ($stmt_user) {
+  $stmt_user->bind_param("s", $username);
+  $stmt_user->execute();
+  $res_user = $stmt_user->get_result();
+  if ($res_user && $fetched = $res_user->fetch_assoc()) {
+    $row = $fetched;
+  }
+  $stmt_user->close();
+}
+
+function esc($val) {
+  return htmlspecialchars((string)($val ?? ''), ENT_QUOTES, 'UTF-8');
+}
+
+$safeUser = esc($username);
+$safeFullname = esc($_SESSION['fullname'] ?? $username);
+$passportSrc = !empty($row['passport'])
+  ? '../../account/' . esc($row['passport'])
+  : '../assets/img/avatars/1.png';
 ?>
 <!DOCTYPE html>
-
-<!-- =========================================================
-* Sneat - Bootstrap 5 HTML Admin Template - Pro | v1.0.0
-==============================================================
-
-* Product Page: https://themeselection.com/products/sneat-bootstrap-html-admin-template/
-* Created by: ThemeSelection
-* License: You must have a valid license purchased in order to legally use the theme for your project.
-* Copyright ThemeSelection (https://themeselection.com)
-
-=========================================================
- -->
-<!-- beautify ignore:start -->
 <html
   lang="en"
   class="light-style layout-menu-fixed"
   dir="ltr"
   data-theme="theme-default"
   data-assets-path="../assets/"
-  data-template="vertical-menu-template-free"
->
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"
-    />
+  data-template="vertical-menu-template-free">
 
-    <title>Password Update | Sovereign Nexar Capital</title>
+<head>
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
-    <meta name="description" content="" />
+  <title>Password Update | Globe Capital Assets</title>
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="./img/trust-icon.png" />
+  <meta name="description" content="Globe Capital Assets Client Password Security" />
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
-      rel="stylesheet"
-    />
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../assets/img/new-logo.png" />
 
-    <!-- Icons. Uncomment required icon fonts -->
-    <link rel="stylesheet" href="../assets/vendor/fonts/boxicons.css" />
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
+    rel="stylesheet" />
 
-    <!-- Core CSS -->
-    <link rel="stylesheet" href="../assets/vendor/css/core.css" class="template-customizer-core-css" />
-    <link rel="stylesheet" href="../assets/vendor/css/theme-default.css" class="template-customizer-theme-css" />
-    <link rel="stylesheet" href="../assets/css/demo.css" />
+  <!-- Icons -->
+  <link rel="stylesheet" href="../assets/vendor/fonts/boxicons.css" />
 
-    <!-- Vendors CSS -->
-    <link rel="stylesheet" href="../assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+  <!-- Core CSS -->
+  <link rel="stylesheet" href="../assets/vendor/css/core.css" class="template-customizer-core-css" />
+  <link rel="stylesheet" href="../assets/vendor/css/theme-default.css" class="template-customizer-theme-css" />
+  <link rel="stylesheet" href="../assets/css/demo.css" />
 
-    <!-- Page CSS -->
+  <!-- Vendors CSS -->
+  <link rel="stylesheet" href="../assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
 
-    <!-- Helpers -->
-    <script src="../assets/vendor/js/helpers.js"></script>
+  <!-- Helpers -->
+  <script src="../assets/vendor/js/helpers.js"></script>
+  <script src="../assets/js/config.js"></script>
 
-    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
-    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
-    <script src="../assets/js/config.js"></script>
-  </head>
-  
-  <body>
-   <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar">
-      <div class="layout-container">
-        <!-- Menu -->
+  <style>
+    /* =========================================================
+       GLOBE CAPITAL ASSETS PASSWORD UPDATE (BLACK + GOLD GLASS)
+       ========================================================= */
+    html,
+    body,
+    .layout-wrapper,
+    .layout-container,
+    .content-wrapper {
+      background-color: #080808 !important;
+      color: #f8f5ec !important;
+      font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
-        <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-          <div class="app-brand demo">
-            <a href="index.html" class="app-brand-link">
-              <span class="app-brand-logo demo">
-                 <img src="./img/logo (3).png" alt="" width="120px">
-              </span>
+    body {
+      background-image:
+        radial-gradient(ellipse at 14% 10%, rgba(214, 181, 109, 0.14) 0%, transparent 42%),
+        radial-gradient(ellipse at 88% 85%, rgba(168, 135, 62, 0.09) 0%, transparent 40%),
+        linear-gradient(145deg, rgba(8, 8, 8, 0.98), rgba(17, 15, 10, 0.98)) !important;
+    }
+
+    .bg-menu-theme {
+      background: linear-gradient(180deg, rgba(16, 14, 10, 0.96), rgba(8, 8, 8, 0.99)) !important;
+      color: #e9dfc8 !important;
+      border-right: 1px solid rgba(214, 181, 109, 0.18) !important;
+    }
+
+    .bg-menu-theme .menu-link,
+    .bg-menu-theme .menu-header-text {
+      color: #b6ad99 !important;
+    }
+
+    .bg-menu-theme .menu-item.active > .menu-link {
+      color: #E9D49A !important;
+      background: linear-gradient(90deg, rgba(214, 181, 109, 0.18), rgba(214, 181, 109, 0.03)) !important;
+      border-right: 3px solid #D6B56D;
+    }
+
+    .bg-menu-theme .menu-link:hover {
+      color: #fffaf0 !important;
+      background: rgba(214, 181, 109, 0.08) !important;
+    }
+
+    .bg-navbar-theme {
+      background: linear-gradient(145deg, rgba(25, 22, 15, 0.88), rgba(12, 12, 11, 0.92)) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(214, 181, 109, 0.22) !important;
+      color: #fffaf0 !important;
+    }
+
+    .bg-navbar-theme .form-control,
+    .bg-navbar-theme .bx-search {
+      color: #e9dfc8 !important;
+    }
+
+    .bg-navbar-theme .form-control::placeholder {
+      color: #968d7a;
+    }
+
+    .dropdown-menu {
+      background-color: #14120c !important;
+      border: 1px solid rgba(214, 181, 109, 0.28) !important;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    .dropdown-item {
+      color: #e9dfc8 !important;
+    }
+
+    .dropdown-item:hover {
+      background-color: rgba(214, 181, 109, 0.12) !important;
+      color: #fffaf0 !important;
+    }
+
+    .text-gold {
+      color: #E9D49A !important;
+    }
+
+    .text-muted-gold {
+      color: #b6ad99 !important;
+    }
+
+    .card {
+      position: relative;
+      background: linear-gradient(145deg, rgba(25, 22, 15, 0.88), rgba(12, 12, 11, 0.92)) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(214, 181, 109, 0.24) !important;
+      border-radius: 22px !important;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 232, 180, 0.08) !important;
+      color: #f8f5ec !important;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 14%;
+      width: 72%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(233, 212, 154, 0.75), transparent);
+      pointer-events: none;
+    }
+
+    .card-header {
+      background: transparent !important;
+      color: #E9D49A !important;
+      border-bottom: 1px solid rgba(214, 181, 109, 0.18) !important;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .form-label {
+      color: #e9dfc8 !important;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .form-control {
+      background-color: rgba(5, 5, 5, 0.78) !important;
+      color: #fffaf0 !important;
+      border: 1px solid rgba(214, 181, 109, 0.26) !important;
+      border-radius: 12px !important;
+      padding: 0.62rem 0.92rem;
+    }
+
+    .form-control:focus {
+      background-color: rgba(5, 5, 5, 0.95) !important;
+      border-color: rgba(233, 212, 154, 0.65) !important;
+      box-shadow: 0 0 0 3px rgba(214, 181, 109, 0.14) !important;
+    }
+
+    .btn-gold-update {
+      background: linear-gradient(135deg, #E9D49A, #B99249) !important;
+      color: #100e09 !important;
+      border: 1px solid rgba(233, 212, 154, 0.65) !important;
+      border-radius: 999px !important;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 0.5rem 1.4rem;
+    }
+
+    .btn-gold-update:hover {
+      background: linear-gradient(135deg, #f2dfad, #c49a4b) !important;
+      box-shadow: 0 0 20px rgba(214, 181, 109, 0.25) !important;
+    }
+
+    .btn-gold-reset {
+      background: rgba(255, 255, 255, 0.04) !important;
+      color: #e9dfc8 !important;
+      border: 1px solid rgba(214, 181, 109, 0.35) !important;
+      border-radius: 999px !important;
+      font-weight: 600;
+      padding: 0.5rem 1.3rem;
+    }
+
+    .btn-gold-reset:hover {
+      background: rgba(214, 181, 109, 0.12) !important;
+      color: #fffaf0 !important;
+    }
+
+    .change-pass-photo img {
+      border-radius: 18px;
+      border: 1px solid rgba(214, 181, 109, 0.24);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    hr {
+      border-color: rgba(214, 181, 109, 0.18) !important;
+      opacity: 1;
+    }
+
+    .bg-footer-theme {
+      background: transparent !important;
+      color: #968d7a !important;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Layout wrapper -->
+  <div class="layout-wrapper layout-content-navbar">
+    <div class="layout-container">
+      <!-- Menu -->
+      <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+        <div class="app-brand demo">
+          <a href="../" class="app-brand-link">
+            <span class="app-brand-logo demo">
+              <img src="../assets/img/new-logo.png" alt="Globe Capital Assets Logo" width="132">
+            </span>
+          </a>
+
+          <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+            <i class="bx bx-chevron-left bx-sm align-middle"></i>
+          </a>
+        </div>
+
+        <div class="menu-inner-shadow"></div>
+
+        <ul class="menu-inner py-1">
+          <!-- Dashboard -->
+          <li class="menu-item mt-2">
+            <a href="../" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-home-circle"></i>
+              <div data-i18n="Homepage">Home Page</div>
             </a>
+          </li>
+          <li class="menu-item">
+            <a href="index" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-grid-alt"></i>
+              <div data-i18n="Analytics">Dashboard</div>
+            </a>
+          </li>
 
-            <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
-              <i class="bx bx-chevron-left bx-sm align-middle"></i>
+          <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">ACCOUNT</span>
+          </li>
+
+          <li class="menu-item">
+            <a href="deposit" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-wallet"></i>
+              <div data-i18n="#">Deposit</div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="deposit-list" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-list-check"></i>
+              <div data-i18n="#">Deposit List</div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="withdraw" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-export"></i>
+              <div data-i18n="#">Withdraw</div>
+            </a>
+          </li>
+
+          <!-- HISTORIES -->
+          <li class="menu-header small text-uppercase"><span class="menu-header-text">HISTORIES</span></li>
+
+          <li class="menu-item">
+            <a href="transactions_history" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-list-check"></i>
+              <div data-i18n="Basic">Transactions History</div>
+            </a>
+          </li>
+
+          <!-- INFORMATION -->
+          <li class="menu-header small text-uppercase"><span class="menu-header-text">INFORMATION</span></li>
+
+          <li class="menu-item">
+            <a href="referrals" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-id-card"></i>
+              <div data-i18n="Basic">Referrals</div>
+            </a>
+          </li>
+
+          <!-- Misc -->
+          <li class="menu-header small text-uppercase"><span class="menu-header-text">Misc</span></li>
+          <li class="menu-item">
+            <a href="customer-care" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-support"></i>
+              <div data-i18n="Support">Customer Care</div>
+            </a>
+          </li>
+        </ul>
+      </aside>
+      <!-- / Menu -->
+
+      <!-- Layout container -->
+      <div class="layout-page">
+        <!-- Navbar -->
+        <nav
+          class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
+          id="layout-navbar">
+          <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+            <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+              <i class="bx bx-menu bx-sm"></i>
             </a>
           </div>
 
-          <div class="menu-inner-shadow"></div>
-          <ul class="menu-inner py-1">
-            <!-- Dashboard -->
-            <li class="menu-item mt-2">
-              <a href="https://sovereignnexarcapital.net/" class="menu-link">
-                 <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                  <div data-i18n="Homepage">Home Page</div>
-              </a>
-            </li>
-            <li class="menu-item ">
-              <a href="index" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-grid-alt"></i>
-                <div data-i18n="Analytics">Dashboard</div>
-              </a>
-            </li>
-
-            <li class="menu-header small text-uppercase">
-              <span class="menu-header-text">ACCOUNT</span>
-            </li>
-
-            <li class="menu-item">
-              <a href="deposit" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-wallet"></i>
-                 <div data-i18n="#">Deposit</div>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a href="deposit-list" class="menu-link">
-               <i class="menu-icon tf-icons bx bx-list-check"></i>
-              <div data-i18n="#">Deposit List</div>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a href="withdraw" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-export"></i>
-                 <div data-i18n="#">Withdraw</div>
-              </a>
-            </li>
-
-             <!-- HISTORIES -->
-            <li class="menu-header small text-uppercase"><span class="menu-header-text">HISTORIES</span></li>
-          
-            <li class="menu-item">
-              <a href="transactions_history" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-list-check"></i>
-                <div data-i18n="Basic">Transactions History</div>
-              </a>
-            </li>
-           
-            <!-- information -->
-            <li class="menu-header small text-uppercase"><span class="menu-header-text">INFORMATION</span></li>
-          
-           <li class="menu-item">
-              <a href="referrals" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-id-card"></i>
-                <div data-i18n="Basic">Referrals</div>
-              </a>
-            </li>
-
-            <!-- Misc -->
-            <li class="menu-header small text-uppercase"><span class="menu-header-text">Misc</span></li>
-            <li class="menu-item">
-              <a
-                href="customer-care"
-                target="#"
-                class="menu-link"
-              >
-                <i class="menu-icon tf-icons bx bx-support"></i>
-                <div data-i18n="Support">Customer Care</div>
-              </a>
-            </li>
-          </ul>
-        </aside>
-        <!-- / Menu -->
-
-        <!-- Layout container -->
-        <div class="layout-page">
-          <!-- Navbar -->
-
-          <nav
-            class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
-            id="layout-navbar"
-          >
-            <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
-              <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
-                <i class="bx bx-menu bx-sm"></i>
-              </a>
-            </div>
-
-            <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
-              <!-- Search -->
-              <div class="navbar-nav align-items-center">
-                <div class="nav-item d-flex align-items-center">
-                  <i class="bx bx-search fs-4 lh-0"></i>
-                  <input
-                    type="text"
-                    class="form-control border-0 shadow-none"
-                    placeholder="Search..."
-                    aria-label="Search..."
-                  />
-                </div>
+          <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+            <!-- Search -->
+            <div class="navbar-nav align-items-center">
+              <div class="nav-item d-flex align-items-center">
+                <i class="bx bx-search fs-4 lh-0"></i>
+                <input
+                  type="text"
+                  class="form-control border-0 shadow-none"
+                  placeholder="Search..."
+                  aria-label="Search..." />
               </div>
-              <!-- /Search -->
+            </div>
+            <!-- /Search -->
 
-              <ul class="navbar-nav flex-row align-items-center ms-auto">
-                <!-- Place this tag where you want the button to render. -->
-                
-                <!-- User -->
-                <li class="nav-item navbar-dropdown dropdown-user dropdown">
-                  <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-                    <div class="avatar avatar-online">
-                      <img src="../../account/<?php echo ($row['passport']); ?>" alt class="rounded-circle" />
-                    </div>
-                  </a>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li>
-                      <a class="dropdown-item" href="#">
-                        <div class="d-flex">
-                          <div class="flex-shrink-0 me-3">
-                            <div class="avatar avatar-online">
-                             <img src="../../account/<?php echo ($row['passport']); ?>" alt class="rounded-circle" />
-                            </div>
-                          </div>
-                          <div class="flex-grow-1">
-                            <span class="fw-semibold d-block"><?php echo $_SESSION['fullname']; ?></span>
-                            <small class="text-muted"><?php echo $_SESSION['account_user']; ?></small>
+            <ul class="navbar-nav flex-row align-items-center ms-auto">
+              <!-- User -->
+              <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                  <div class="avatar avatar-online">
+                    <img src="<?php echo $passportSrc; ?>" alt="Profile" class="rounded-circle" />
+                  </div>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <a class="dropdown-item" href="account-profile">
+                      <div class="d-flex">
+                        <div class="flex-shrink-0 me-3">
+                          <div class="avatar avatar-online">
+                            <img src="<?php echo $passportSrc; ?>" alt="Profile" class="rounded-circle" />
                           </div>
                         </div>
-                      </a>
-                    </li>
-                    <li>
-                      <div class="dropdown-divider"></div>
-                    </li>
-                    <li>
-                      <a class="dropdown-item" href="account-profile">
-                        <i class="bx bx-user me-2"></i>
-                        <span class="align-middle">My Profile</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a class="dropdown-item" href="update_password">
-                        <i class="menu-icon tf-icons bx bx-lock"></i>
-                        <span class="align-middle">Change Password</span>
-                      </a>
-                    </li>
-                    <li>
-                      <div class="dropdown-divider"></div>
-                    </li>
-                    <li>
-                      <a class="dropdown-item" href="logout">
-                        <i class="bx bx-power-off me-2"></i>
-                        <span class="align-middle">Log Out</span>
-                      </a>
-                    </li>
-                  </ul>
-                </li>
-                <!--/ User -->
-              </ul>
-            </div>
-          </nav>
+                        <div class="flex-grow-1">
+                          <span class="fw-semibold d-block"><?php echo $safeFullname; ?></span>
+                          <small class="text-muted-gold"><?php echo $safeUser; ?></small>
+                        </div>
+                      </div>
+                    </a>
+                  </li>
+                  <li>
+                    <div class="dropdown-divider"></div>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="account-profile">
+                      <i class="bx bx-user me-2"></i>
+                      <span class="align-middle">My Profile</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="update_password">
+                      <i class="menu-icon tf-icons bx bx-lock"></i>
+                      <span class="align-middle">Change Password</span>
+                    </a>
+                  </li>
+                  <li>
+                    <div class="dropdown-divider"></div>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="logout">
+                      <i class="bx bx-power-off me-2"></i>
+                      <span class="align-middle">Log Out</span>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+              <!-- / User -->
+            </ul>
+          </div>
+        </nav>
+        <!-- / Navbar -->
 
-          <!-- / Navbar -->
+        <!-- Content wrapper -->
+        <div class="content-wrapper">
+          <!-- Content -->
+          <div class="container-xxl flex-grow-1 container-p-y">
+            <h4 class="fw-bold py-3 mb-4">
+              <span class="text-muted-gold fw-light">Account Security /</span>
+              <small class="text-gold">Change Password</small>
+            </h4>
 
-          <!-- Content wrapper -->
-          <div class="content-wrapper">
-            <!-- Content -->
+            <div class="row">
+              <div class="col-md-12">
+                <div class="card mb-4">
+                  <h5 class="card-header">Update your password anytime for added security. Confirm your current password and enter a new one to continue.</h5>
 
-            <div class="container-xxl flex-grow-1 container-p-y">
-              <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Account Security /</span> <small>Change Password</small></h4>
+                  <hr class="my-0" />
 
-              <div class="row">
-                <div class="col-md-12">
+                  <div class="card-body">
+                    <?php if (!empty($success)) { ?>
+                      <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <?php echo esc($success); ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                      </div>
+                    <?php } ?>
 
-                  <div class="card mb-4">
-                    <h5 class="card-header">Update your password anytime for added security. Confirm your current password and enter a new one to continue.</h5>
-                
-                    <hr class="my-0" />
+                    <?php if (!empty($error)) { ?>
+                      <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <?php echo esc($error); ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                      </div>
+                    <?php } ?>
 
-                    <div class="card-body">
-                        <?php if ($success) { ?>
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-      <?php echo $success; ?>
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-<?php } ?>
-
-<?php if ($error) { ?>
-    <div class="alert alert-primary alert-dismissible fade show" role="alert">
-      <?php echo $error; ?>
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-<?php } ?>
-
-                      <div class="row">
-                        <div class="col-12 col-lg-6 col-md-6">
-                             <form id="proc_password" method="POST" action="proc_password" onsubmit="confirm('Are you sure you want to update your password ?')">
-                     
-
-                        <div class="row">
-                          <div class="mb-3 ">
-                            <label for="firstName" class="form-label">Enter Current Password</label>
+                    <div class="row align-items-center g-4">
+                      <div class="col-12 col-lg-6 col-md-6">
+                        <form id="proc_password" method="POST" action="proc_password"
+                          onsubmit="return confirm('Are you sure you want to update your password?');">
+                          <div class="mb-3">
+                            <label for="current_password" class="form-label">Enter Current Password</label>
                             <input
                               class="form-control"
                               type="password"
                               id="current_password"
                               name="current_password"
-                              autofocus
-                            />
+                              required
+                              autofocus />
                           </div>
+
                           <div class="mb-3">
-                            <label for="lastName" class="form-label">New Password</label>
-                            <input class="form-control" type="password" name="new_password" id="new_password" />
+                            <label for="new_password" class="form-label">New Password</label>
+                            <input
+                              class="form-control"
+                              type="password"
+                              name="new_password"
+                              id="new_password"
+                              required />
                           </div>
-                            <div class="mb-3 ">
-                            <label for="address" class="form-label">Current Password</label>
-                            <input type="password" class="form-control" id="confirm_password" name="confirm_password"/>
+
+                          <div class="mb-3">
+                            <label for="confirm_password" class="form-label">Confirm New Password</label>
+                            <input
+                              type="password"
+                              class="form-control"
+                              id="confirm_password"
+                              name="confirm_password"
+                              required />
                           </div>
-        
-                        </div>
-                        <div>
-                                                <button type="submit" class="btn btn-success btn-sm">
-                                                    <i class="fa fa-dot-circle-o"></i> Update
-                                                </button>
-                                                <button type="reset" class="btn btn-primary btn-sm">
-                                                    <i class="fa fa-ban"></i> Reset
-                                                </button>
-                        </div>
-                         </form>
-                        </div>
-                        <div class="col-12 col-lg-6 col-md-6 change-pass-photo mt-">
-                              <img src="../assets/img/change-pass-photo.jpeg" alt="" width="100%">
-                        </div>
+
+                          <div class="mt-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-gold-update btn-sm">
+                              <i class="bx bx-check me-1"></i> Update
+                            </button>
+                            <button type="reset" class="btn btn-gold-reset btn-sm">
+                              <i class="bx bx-reset me-1"></i> Reset
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+
+                      <div class="col-12 col-lg-6 col-md-6 change-pass-photo text-center">
+                        <img src="../assets/img/change-pass-photo.jpeg" alt="Account Security" class="img-fluid" width="100%">
                       </div>
                     </div>
-                    <!-- /Account -->
                   </div>
-
-                 </div>
-
+                  <!-- /Account -->
+                </div>
               </div>
-
             </div>
-            <!-- / Content -->
-
-            <!-- Footer -->
-             <!-- Footer -->
-           <footer class="content-footer footer bg-footer-theme">
-          <div class="container-xxl py-2 d-flex justify-content-center text-center">
-      <div>
-      &copy;
-      <script>
-        document.write(new Date().getFullYear());
-      </script>
-      , <strong>Sovereign Nexar Capital Saving.</strong>
-    </div>
-  </div><br>
-</footer>
-            <!-- / Footer -->
-
-            <div class="content-backdrop fade"></div>
           </div>
-          <!-- Content wrapper -->
+          <!-- / Content -->
+
+          <!-- Footer -->
+          <footer class="content-footer footer bg-footer-theme">
+            <div class="container-xxl py-3 d-flex justify-content-center text-center">
+              <div>
+                &copy;
+                <script>
+                  document.write(new Date().getFullYear());
+                </script>
+                , <strong class="text-gold">Globe Capital Assets.</strong> All Rights Reserved.
+              </div>
+            </div>
+          </footer>
+          <!-- / Footer -->
+
+          <div class="content-backdrop fade"></div>
         </div>
-        <!-- / Layout page -->
+        <!-- Content wrapper -->
       </div>
-
-      <!-- Overlay -->
-      <div class="layout-overlay layout-menu-toggle"></div>
+      <!-- / Layout page -->
     </div>
-    <!-- / Layout wrapper -->
 
-    <!-- Core JS -->
-    <!-- build:js assets/vendor/js/core.js -->
-    <script src="../assets/vendor/libs/jquery/jquery.js"></script>
-    <script src="../assets/vendor/libs/popper/popper.js"></script>
-    <script src="../assets/vendor/js/bootstrap.js"></script>
-    <script src="../assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <!-- Overlay -->
+    <div class="layout-overlay layout-menu-toggle"></div>
+  </div>
+  <!-- / Layout wrapper -->
 
-    <script src="../assets/vendor/js/menu.js"></script>
-    <!-- endbuild -->
+  <!-- Core JS -->
+  <script src="../assets/vendor/libs/jquery/jquery.js"></script>
+  <script src="../assets/vendor/libs/popper/popper.js"></script>
+  <script src="../assets/vendor/js/bootstrap.js"></script>
+  <script src="../assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+  <script src="../assets/vendor/js/menu.js"></script>
 
-    <!-- Vendors JS -->
+  <!-- Main JS -->
+  <script src="../assets/js/main.js"></script>
 
-    <!-- Main JS -->
-    <script src="../assets/js/main.js"></script>
+  <!-- Page JS -->
+  <script src="../assets/js/pages-account-settings-account.js"></script>
 
-    <!-- Page JS -->
-    <script src="../assets/js/pages-account-settings-account.js"></script>
+  <script async defer src="https://buttons.github.io/buttons.js"></script>
+</body>
 
-    <!-- Place this tag in your head or just before your close body tag. -->
-    <script async defer src="https://buttons.github.io/buttons.js"></script>
-  </body>
 </html>

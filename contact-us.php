@@ -33,6 +33,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css">
 
     <style>
         html {
@@ -341,130 +342,9 @@
          NAVIGATION
     ====================================== -->
 
-    <header class="fixed top-0 left-0 w-full z-50 px-4 md:px-8 pt-4">
-
-        <nav class="max-w-7xl mx-auto glass rounded-full px-5 md:px-8 py-3 flex items-center justify-between shadow-2xl">
-
-            <a href="index.html#home" class="flex items-center gap-3">
-
-                <img
-                    src="./assets/img/new-logo.png"
-                    alt="Globe Capital Assets"
-                    width="130">
-
-            </a>
-
-
-            <div class="hidden lg:flex items-center gap-7 text-sm">
-
-                <a href="index.html#home" class="nav-link">
-                    Home
-                </a>
-
-                <a href="about-us" class="nav-link">
-                    About
-                </a>
-
-                <a href="index.html#services" class="nav-link">
-                    Services
-                </a>
-
-                <a href="index.html#approach" class="nav-link">
-                    Our Approach
-                </a>
-
-                <a href="index.html#investment-plans" class="nav-link">
-                    Investment Plans
-                </a>
-
-                <a href="live-charts.html" class="nav-link">
-                    Live Markets
-                </a>
-
-                <a href="contact-us.html" class="nav-link active">
-                    Contact
-                </a>
-
-            </div>
-
-
-            <div class="hidden lg:block">
-
-                <a
-                    href="#contact-form"
-                    class="gold-button rounded-full px-6 py-3 text-xs font-bold">
-
-                    Send Enquiry
-
-                </a>
-
-            </div>
-
-
-            <button
-                id="menu-toggle"
-                class="lg:hidden text-white text-2xl w-10 h-10 flex items-center justify-center"
-                aria-label="Open menu"
-                aria-expanded="false"
-                aria-controls="mobile-menu">
-
-                ☰
-
-            </button>
-
-        </nav>
-
-
-        <!-- MOBILE MENU -->
-
-        <div
-            id="mobile-menu"
-            class="mobile-menu hidden-menu absolute top-[85px] left-4 right-4 glass rounded-3xl p-6 lg:hidden">
-
-            <div class="flex flex-col gap-5 text-sm">
-
-                <a href="index.html#home" class="nav-link mobile-link">
-                    Home
-                </a>
-
-                <a href="about-us" class="nav-link mobile-link">
-                    About
-                </a>
-
-                <a href="index.html#services" class="nav-link mobile-link">
-                    Services
-                </a>
-
-                <a href="index.html#approach" class="nav-link mobile-link">
-                    Our Approach
-                </a>
-
-                <a href="index.html#investment-plans" class="nav-link mobile-link">
-                    Investment Plans
-                </a>
-
-                <a href="live-charts.html" class="nav-link mobile-link">
-                    Live Markets
-                </a>
-
-                <a href="contact-us.html" class="nav-link mobile-link active">
-                    Contact
-                </a>
-
-                <a
-                    href="#contact-form"
-                    class="gold-button rounded-full px-6 py-3 text-center font-bold">
-
-                    Send Enquiry
-
-                </a>
-
-            </div>
-
-        </div>
-
-    </header>
-
+    <?php
+    include('./included/header.php');
+    ?>
 
 
     <!-- =====================================
@@ -1242,133 +1122,19 @@
 
     </section>
 
+    <?php
+    include('./included/floating-notifications.php');
+    ?>
+
 
 
     <!-- =====================================
          FOOTER
     ====================================== -->
+    <?php
+    include('./included/footer.php');
+    ?>
 
-    <footer class="border-t border-white/10 py-12 px-6">
-
-        <div class="max-w-7xl mx-auto">
-
-
-            <div class="grid md:grid-cols-3 gap-10 mb-12">
-
-
-                <!-- BRAND -->
-
-                <div>
-
-                    <a href="index.html" class="text-2xl font-bold">
-
-                        <span class="gold-text">
-                            GLOBE
-                        </span>
-
-                        CAPITAL
-
-                    </a>
-
-
-                    <p class="text-gray-500 text-sm leading-7 mt-5 max-w-sm">
-
-                        A thoughtful perspective on investment opportunities,
-                        financial markets and capital growth.
-
-                    </p>
-
-                </div>
-
-
-
-                <!-- QUICK LINKS -->
-
-                <div>
-
-                    <h4 class="font-semibold mb-5">
-                        Quick Links
-                    </h4>
-
-
-                    <div class="space-y-3 text-sm flex flex-col">
-
-                        <a href="index.html#home" class="footer-link">
-                            Home
-                        </a>
-
-                        <a href="about-us" class="footer-link">
-                            About Us
-                        </a>
-
-                        <a href="index.html#services" class="footer-link">
-                            Services
-                        </a>
-
-                        <a href="index.html#approach" class="footer-link">
-                            Our Approach
-                        </a>
-
-                        <a href="index.html#investment-plans" class="footer-link">
-                            Investment Plans
-                        </a>
-
-                        <a href="live-charts.html" class="footer-link">
-                            Live Markets
-                        </a>
-
-                        <a href="contact-us.html" class="footer-link">
-                            Contact Us
-                        </a>
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- DISCLAIMER -->
-
-                <div>
-
-                    <h4 class="font-semibold mb-5">
-                        Important Information
-                    </h4>
-
-
-                    <p class="text-gray-500 text-sm leading-7">
-
-                        All investments involve risk. Digital assets can be highly
-                        volatile, and you may lose some or all of your invested
-                        capital. Past performance does not guarantee future results.
-
-                    </p>
-
-                </div>
-
-
-            </div>
-
-
-
-            <!-- COPYRIGHT -->
-
-            <div class="border-t border-white/10 pt-7 flex flex-col md:flex-row justify-between gap-4 text-gray-600 text-xs">
-
-                <p>
-                    © <span id="year"></span> Globe Capital Assets. All rights reserved.
-                </p>
-
-                <p>
-                    Invest thoughtfully. Understand the risks.
-                </p>
-
-            </div>
-
-
-        </div>
-
-    </footer>
 
 
 

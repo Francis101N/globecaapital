@@ -9,11 +9,21 @@ if (!isset($_SESSION['account_user']) || empty($_SESSION['account_user'])) {
   exit;
 }
 
+$username = $_SESSION['account_user'];
+$row = [
+  'passport' => ''
+];
 
-$que = "select * from registration where username = '" . $_SESSION['account_user'] . "'";
-$res = mysqli_query($conn, $que);
-$row = mysqli_fetch_array($res);
-
+$stmt_user = $conn->prepare("SELECT * FROM registration WHERE username = ? LIMIT 1");
+if ($stmt_user) {
+  $stmt_user->bind_param("s", $username);
+  $stmt_user->execute();
+  $res_user = $stmt_user->get_result();
+  if ($res_user && $fetched = $res_user->fetch_assoc()) {
+    $row = $fetched;
+  }
+  $stmt_user->close();
+}
 
 // Collect inputs
 $package = $_POST['package'] ?? '';
@@ -46,22 +56,18 @@ $walletAddresses = [
 // Get wallet address based on selected method
 $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
 
+function esc($val)
+{
+  return htmlspecialchars((string)($val ?? ''), ENT_QUOTES, 'UTF-8');
+}
 
+$safeUser = esc($username);
+$safeFullname = esc($_SESSION['fullname'] ?? $username);
+$passportSrc = !empty($row['passport'])
+  ? '../../account/' . esc($row['passport'])
+  : '../assets/img/avatars/1.png';
 ?>
 <!DOCTYPE html>
-
-<!-- =========================================================
-* Sneat - Bootstrap 5 HTML Admin Template - Pro | v1.0.0
-==============================================================
-
-* Product Page: https://themeselection.com/products/sneat-bootstrap-html-admin-template/
-* Created by: ThemeSelection
-* License: You must have a valid license purchased in order to legally use the theme for your project.
-* Copyright ThemeSelection (https://themeselection.com)
-
-=========================================================
- -->
-<!-- beautify ignore:start -->
 <html
   lang="en"
   class="light-style layout-menu-fixed"
@@ -76,14 +82,14 @@ $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
     name="viewport"
     content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
-  <title>Confirm Deposit | Sovereign Nexar Capital</title>
+  <title>Confirm Deposit | Globe Capital Assets</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
-  <meta name="description" content="" />
+  <meta name="description" content="Globe Capital Assets Deposit Confirmation" />
 
   <!-- Favicon -->
-  <link rel="icon" type="image/x-icon" href="./img/trust-icon.png" />
+  <link rel="icon" type="image/png" href="../assets/img/new-logo.png" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -92,7 +98,7 @@ $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
     href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
     rel="stylesheet" />
 
-  <!-- Icons. Uncomment required icon fonts -->
+  <!-- Icons -->
   <link rel="stylesheet" href="../assets/vendor/fonts/boxicons.css" />
 
   <!-- Core CSS -->
@@ -102,78 +108,201 @@ $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
 
   <!-- Vendors CSS -->
   <link rel="stylesheet" href="../assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
-
   <link rel="stylesheet" href="../assets/vendor/libs/apex-charts/apex-charts.css" />
-
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-
-  <!-- Page CSS -->
 
   <!-- Helpers -->
   <script src="../assets/vendor/js/helpers.js"></script>
-
   <script src="../assets/js/config.js"></script>
-
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+  <style>
+    /* =========================================================
+       GLOBE CAPITAL ASSETS CONFIRM DEPOSIT (BLACK + GOLD GLASS)
+       ========================================================= */
+    html,
+    body,
+    .layout-wrapper,
+    .layout-container,
+    .content-wrapper {
+      background-color: #080808 !important;
+      color: #f8f5ec !important;
+      font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse at 14% 10%, rgba(214, 181, 109, 0.14) 0%, transparent 42%),
+        radial-gradient(ellipse at 88% 85%, rgba(168, 135, 62, 0.09) 0%, transparent 40%),
+        linear-gradient(145deg, rgba(8, 8, 8, 0.98), rgba(17, 15, 10, 0.98)) !important;
+    }
+
+    .bg-menu-theme {
+      background: linear-gradient(180deg, rgba(16, 14, 10, 0.96), rgba(8, 8, 8, 0.99)) !important;
+      color: #e9dfc8 !important;
+      border-right: 1px solid rgba(214, 181, 109, 0.18) !important;
+    }
+
+    .bg-menu-theme .menu-link,
+    .bg-menu-theme .menu-header-text {
+      color: #b6ad99 !important;
+    }
+
+    .bg-menu-theme .menu-item.active>.menu-link {
+      color: #E9D49A !important;
+      background: linear-gradient(90deg, rgba(214, 181, 109, 0.18), rgba(214, 181, 109, 0.03)) !important;
+      border-right: 3px solid #D6B56D;
+    }
+
+    .bg-menu-theme .menu-link:hover {
+      color: #fffaf0 !important;
+      background: rgba(214, 181, 109, 0.08) !important;
+    }
+
+    .bg-navbar-theme {
+      background: linear-gradient(145deg, rgba(25, 22, 15, 0.88), rgba(12, 12, 11, 0.92)) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(214, 181, 109, 0.22) !important;
+      color: #fffaf0 !important;
+    }
+
+    .bg-navbar-theme .form-control,
+    .bg-navbar-theme .bx-search {
+      color: #e9dfc8 !important;
+    }
+
+    .bg-navbar-theme .form-control::placeholder {
+      color: #968d7a;
+    }
+
+    .dropdown-menu {
+      background-color: #14120c !important;
+      border: 1px solid rgba(214, 181, 109, 0.28) !important;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    .dropdown-item {
+      color: #e9dfc8 !important;
+    }
+
+    .dropdown-item:hover {
+      background-color: rgba(214, 181, 109, 0.12) !important;
+      color: #fffaf0 !important;
+    }
+
+    .text-gold {
+      color: #E9D49A !important;
+    }
+
+    .text-muted-gold {
+      color: #b6ad99 !important;
+    }
+
+    .card {
+      position: relative;
+      background: linear-gradient(145deg, rgba(25, 22, 15, 0.88), rgba(12, 12, 11, 0.92)) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(214, 181, 109, 0.25) !important;
+      border-radius: 22px !important;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 232, 180, 0.08) !important;
+      color: #f8f5ec !important;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 14%;
+      width: 72%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(233, 212, 154, 0.75), transparent);
+      pointer-events: none;
+    }
+
+    .card-header {
+      background: linear-gradient(90deg, rgba(214, 181, 109, 0.18), rgba(25, 22, 15, 0.92)) !important;
+      color: #E9D49A !important;
+      border-bottom: 1px solid rgba(214, 181, 109, 0.22) !important;
+    }
+
+    .alert-gold-info {
+      background: rgba(214, 181, 109, 0.10) !important;
+      border: 1px solid rgba(214, 181, 109, 0.35) !important;
+      color: #E9D49A !important;
+    }
+
+    .table {
+      --bs-table-bg: transparent;
+      --bs-table-color: #f8f5ec;
+      --bs-table-border-color: rgba(214, 181, 109, 0.18);
+    }
+
+    .table th.summary-label {
+      background-color: rgba(214, 181, 109, 0.10) !important;
+      color: #E9D49A !important;
+      border-color: rgba(214, 181, 109, 0.18) !important;
+      font-weight: 600;
+    }
+
+    .table td {
+      color: #fffaf0 !important;
+      border-color: rgba(214, 181, 109, 0.16) !important;
+    }
+
+    .wallet-code-box {
+      background: rgba(5, 5, 5, 0.85);
+      border: 1px solid rgba(214, 181, 109, 0.25);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .btn-gold-primary {
+      background: linear-gradient(135deg, #E9D49A, #B99249) !important;
+      color: #100e09 !important;
+      border: 1px solid rgba(233, 212, 154, 0.65) !important;
+      border-radius: 999px !important;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-gold-primary:hover {
+      background: linear-gradient(135deg, #f2dfad, #c49a4b) !important;
+      box-shadow: 0 0 22px rgba(214, 181, 109, 0.25) !important;
+    }
+
+    .btn-gold-outline {
+      background: rgba(255, 255, 255, 0.04) !important;
+      color: #E9D49A !important;
+      border: 1px solid rgba(214, 181, 109, 0.42) !important;
+      border-radius: 999px !important;
+      font-weight: 600;
+    }
+
+    .btn-gold-outline:hover {
+      background: rgba(214, 181, 109, 0.14) !important;
+      color: #fffaf0 !important;
+    }
+
+    .bg-footer-theme {
+      background: transparent !important;
+      color: #968d7a !important;
+    }
+  </style>
 </head>
-<style>
-  body {
-    background-color: #f8f9fa;
-    font-family: 'Poppins', sans-serif;
-  }
-
-  .plan-card {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    background-color: #fff;
-  }
-
-  .plan-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 5px 15px rgba(30, 144, 255, 0.2);
-  }
-
-  .plan-icon {
-    font-size: 3rem;
-    color: #2e95c4;
-    margin-bottom: 15px;
-  }
-
-  .plan-title {
-    color: #2e95c4;
-    font-weight: 700;
-    font-size: 1.3rem;
-  }
-
-  .plan-duration {
-    color: #6c757d;
-    font-size: 1rem;
-    margin-bottom: 10px;
-  }
-
-  .plan-rate {
-    font-size: 1rem;
-    border-radius: 8px;
-  }
-
-  .deposit-form {
-    background-color: #ffffff;
-    border-top: 4px solid #2e95c4;
-  }
-</style>
 
 <body>
   <!-- Layout wrapper -->
   <div class="layout-wrapper layout-content-navbar">
     <div class="layout-container">
       <!-- Menu -->
-
       <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
         <div class="app-brand demo">
-          <a href="index.html" class="app-brand-link">
+          <a href="../" class="app-brand-link">
             <span class="app-brand-logo demo">
-              <img src="./img/logo (3).png" alt="" width="120px">
+              <img src="../assets/img/new-logo.png" alt="Globe Capital Assets Logo" width="132">
             </span>
           </a>
 
@@ -187,12 +316,12 @@ $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
         <ul class="menu-inner py-1">
           <!-- Dashboard -->
           <li class="menu-item mt-2">
-            <a href="http://localhost/Sovereign Nexar Capital/" class="menu-link">
+            <a href="../" class="menu-link">
               <i class="menu-icon tf-icons bx bx-home-circle"></i>
               <div data-i18n="Homepage">Home Page</div>
             </a>
           </li>
-          <li class="menu-item ">
+          <li class="menu-item">
             <a href="index" class="menu-link">
               <i class="menu-icon tf-icons bx bx-grid-alt"></i>
               <div data-i18n="Analytics">Dashboard</div>
@@ -232,7 +361,7 @@ $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
             </a>
           </li>
 
-          <!-- information -->
+          <!-- INFORMATION -->
           <li class="menu-header small text-uppercase"><span class="menu-header-text">INFORMATION</span></li>
 
           <li class="menu-item">
@@ -245,10 +374,7 @@ $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
           <!-- Misc -->
           <li class="menu-header small text-uppercase"><span class="menu-header-text">Misc</span></li>
           <li class="menu-item">
-            <a
-              href="customer-care"
-              target="#"
-              class="menu-link">
+            <a href="customer-care" class="menu-link">
               <i class="menu-icon tf-icons bx bx-support"></i>
               <div data-i18n="Support">Customer Care</div>
             </a>
@@ -260,7 +386,6 @@ $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
       <!-- Layout container -->
       <div class="layout-page">
         <!-- Navbar -->
-
         <nav
           class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
           id="layout-navbar">
@@ -285,27 +410,25 @@ $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
             <!-- /Search -->
 
             <ul class="navbar-nav flex-row align-items-center ms-auto">
-              <!-- Place this tag where you want the button to render. -->
-
               <!-- User -->
               <li class="nav-item navbar-dropdown dropdown-user dropdown">
                 <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                   <div class="avatar avatar-online">
-                    <img src="../../account/<?php echo ($row['passport']); ?>" alt class="rounded-circle" />
+                    <img src="<?php echo $passportSrc; ?>" alt="Profile" class="rounded-circle" />
                   </div>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
                   <li>
-                    <a class="dropdown-item" href="#">
+                    <a class="dropdown-item" href="account-profile">
                       <div class="d-flex">
                         <div class="flex-shrink-0 me-3">
                           <div class="avatar avatar-online">
-                            <img src="../../account/<?php echo ($row['passport']); ?>" alt class="rounded-circle" />
+                            <img src="<?php echo $passportSrc; ?>" alt="Profile" class="rounded-circle" />
                           </div>
                         </div>
                         <div class="flex-grow-1">
-                          <span class="fw-semibold d-block"><?php echo $_SESSION['fullname']; ?></span>
-                          <small class="text-muted"><?php echo $_SESSION['account_user']; ?></small>
+                          <span class="fw-semibold d-block"><?php echo $safeFullname; ?></span>
+                          <small class="text-muted-gold"><?php echo $safeUser; ?></small>
                         </div>
                       </div>
                     </a>
@@ -336,31 +459,31 @@ $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
                   </li>
                 </ul>
               </li>
-              <!--/ User -->
+              <!-- / User -->
             </ul>
           </div>
         </nav>
+        <!-- / Navbar -->
 
+        <!-- Content wrapper -->
         <div class="content-wrapper">
           <div class="container-xxl flex-grow-1 container-p-y">
-
             <!-- Page Title -->
             <div class="d-flex justify-content-between align-items-center mb-4">
-              <h4 class="fw-bold mb-0 text-primary">Deposit Confirmation</h4>
-              <a href="deposit" class="btn btn-outline-secondary btn-sm">
+              <h4 class="fw-bold mb-0 text-gold">Deposit Confirmation</h4>
+              <a href="deposit" class="btn btn-gold-outline btn-sm px-3 py-2">
                 <i class="bx bx-arrow-back me-1"></i> Back
               </a>
             </div>
 
             <!-- Confirmation Card -->
-            <div class="card shadow-sm border-0">
-              <div class="card-header text-white">
-                <h5 class="mb-0 fw-semibold">Review Your Deposit Details</h5>
+            <div class="card border-0">
+              <div class="card-header py-3">
+                <h5 class="mb-0 fw-semibold text-gold">Review Your Deposit Details</h5>
               </div>
               <div class="card-body p-4">
-
                 <!-- Summary Banner -->
-                <div class="alert alert-info mb-4 text-center rounded-3">
+                <div class="alert alert-gold-info mb-4 text-center rounded-3">
                   <strong>Note:</strong> Please review the details carefully before confirming your deposit.
                 </div>
 
@@ -369,42 +492,42 @@ $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
                   <table class="table table-bordered align-middle mb-4">
                     <tbody>
                       <tr>
-                        <th class="bg-light" style="width: 40%">Investment Plan</th>
-                        <td><?php echo htmlspecialchars($package); ?></td>
+                        <th class="summary-label" style="width: 38%">Investment Plan</th>
+                        <td class="text-gold fw-semibold"><?php echo esc($package); ?></td>
                       </tr>
                       <tr>
-                        <th class="bg-light">Expected Profit</th>
+                        <th class="summary-label">Expected Profit</th>
                         <td class="text-success fw-semibold">$<?php echo $profit_display; ?></td>
                       </tr>
                       <tr>
-                        <th class="bg-light">Principal Return</th>
+                        <th class="summary-label">Principal Return</th>
                         <td>Yes</td>
                       </tr>
                       <tr>
-                        <th class="bg-light">Principal Withdraw</th>
-                        <td>Not Available</td>
+                        <th class="summary-label">Principal Withdraw</th>
+                        <td class="text-muted-gold">Not Available</td>
                       </tr>
                       <tr>
-                        <th class="bg-light">Deposit Amount</th>
-                        <td class="fw-semibold text-dark">$<?php echo $amount_display; ?></td>
+                        <th class="summary-label">Deposit Amount</th>
+                        <td class="fw-bold text-gold">$<?php echo $amount_display; ?></td>
                       </tr>
                       <tr>
-                        <th class="bg-light">Payment Method</th>
-                        <td><?php echo htmlspecialchars($payment_method); ?></td>
+                        <th class="summary-label">Payment Method</th>
+                        <td><?php echo esc($payment_method); ?></td>
                       </tr>
                       <tr>
-                        <th class="bg-light">Wallet Address</th>
+                        <th class="summary-label">Wallet Address</th>
                         <td>
-                          <div class="d-flex align-items-center justify-content-between">
-                            <span class="text-dark fw-semibold" id="walletAddress">
-                              <?php echo htmlspecialchars($walletAddress); ?>
+                          <div class="wallet-code-box d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <span class="text-gold fw-semibold text-break" id="walletAddress">
+                              <?php echo esc($walletAddress); ?>
                             </span>
-                            <button type="button" class="btn btn-sm btn-outline-primary ms-2"
-                              onclick="copyWalletAddress('<?php echo htmlspecialchars($walletAddress); ?>')">
-                              Copy
+                            <button type="button" class="btn btn-sm btn-gold-outline px-3"
+                              onclick='copyWalletAddress(<?php echo json_encode($walletAddress, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>)'>
+                              <i class="bx bx-copy me-1"></i> Copy
                             </button>
                           </div>
-                          <small class="text-danger">Copy the address and make payment into it, before clicking on the confirm deposit button</small>
+                          <small class="text-warning">Copy the address and make payment into it before clicking the Confirm Deposit button.</small>
                         </td>
                       </tr>
                     </tbody>
@@ -420,114 +543,116 @@ $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
                 <!-- Action Buttons -->
                 <form action="proc_deposit" method="POST"
                   onsubmit="return confirm('Are you sure you have made the transfer and want to proceed?');">
-                  <input type="hidden" name="package" value="<?php echo htmlspecialchars($package); ?>">
-                  <input type="hidden" name="payment_method" value="<?php echo htmlspecialchars($payment_method); ?>">
-                  <input type="hidden" name="amount" value="<?php echo htmlspecialchars($amount); ?>">
+                  <input type="hidden" name="package" value="<?php echo esc($package); ?>">
+                  <input type="hidden" name="payment_method" value="<?php echo esc($payment_method); ?>">
+                  <input type="hidden" name="amount" value="<?php echo esc($amount); ?>">
 
-                  <div class="text-center mt-3">
-                    <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold me-2">
+                  <div class="text-center mt-4 d-flex flex-wrap justify-content-center gap-3">
+                    <button type="submit" class="btn btn-gold-primary px-4 py-2">
                       <i class="bx bx-check-circle me-1"></i> Confirm Deposit
                     </button>
-                    <a href="deposit" class="btn btn-outline-secondary px-4 py-2">
+                    <a href="deposit" class="btn btn-gold-outline px-4 py-2">
                       <i class="bx bx-x-circle me-1"></i> Cancel
                     </a>
                   </div>
                 </form>
-
-
               </div>
             </div>
-
           </div>
-        </div>
 
-
-
-
-
-
-        <!-- Footer -->
-        <br><br>
-        <footer class="content-footer footer bg-footer-theme">
-          <div class="container-xxl py-2 d-flex justify-content-center text-center">
-            <div>
-              &copy;
-              <script>
-                document.write(new Date().getFullYear());
-              </script>
-              , <strong>Sovereign Nexar Capital Saving.</strong>
+          <!-- Footer -->
+          <footer class="content-footer footer bg-footer-theme mt-4">
+            <div class="container-xxl py-3 d-flex justify-content-center text-center">
+              <div>
+                &copy;
+                <script>
+                  document.write(new Date().getFullYear());
+                </script>
+                , <strong class="text-gold">Globe Capital Assets.</strong> All Rights Reserved.
+              </div>
             </div>
-          </div><br>
-        </footer>
+          </footer>
+          <!-- / Footer -->
 
-        <!-- / Footer -->
-
-        <script>
-          const ctx = document.getElementById('incomeExpenseChart').getContext('2d');
-          const incomeExpenseChart = new Chart(ctx, {
-            type: 'pie',
-            data: {
-              labels: ['Income', 'Expenses'],
-              datasets: [{
-                label: 'Amount in USD',
-                data: [750, 500], // You can dynamically set these values
-                backgroundColor: ['#28a745', '#dc3545'],
-                borderColor: ['#fff', '#fff'],
-                borderWidth: 2
-              }]
-            },
-            options: {
-              responsive: true,
-              plugins: {
-                legend: {
-                  position: 'bottom'
+          <script>
+            const chartEl = document.getElementById('incomeExpenseChart');
+            if (chartEl && typeof Chart !== 'undefined') {
+              const ctx = chartEl.getContext('2d');
+              new Chart(ctx, {
+                type: 'pie',
+                data: {
+                  labels: ['Income', 'Expenses'],
+                  datasets: [{
+                    label: 'Amount in USD',
+                    data: [750, 500],
+                    backgroundColor: ['#28a745', '#dc3545'],
+                    borderColor: ['#14120c', '#14120c'],
+                    borderWidth: 2
+                  }]
                 },
-                tooltip: {
-                  callbacks: {
-                    label: function(context) {
-                      const label = context.label || '';
-                      const value = context.parsed || 0;
-                      return `${label}: $${value.toLocaleString()}`;
+                options: {
+                  responsive: true,
+                  plugins: {
+                    legend: {
+                      position: 'bottom'
                     }
                   }
                 }
-              }
+              });
             }
-          });
 
-          function copyWalletAddress(address) {
-            navigator.clipboard.writeText(address).then(() => {
+            function showCopySuccess() {
               const alertBox = document.getElementById('copyAlert');
+              if (!alertBox) return;
               alertBox.style.display = 'block';
-              // Hide alert after 2 seconds
               setTimeout(() => {
                 alertBox.style.display = 'none';
               }, 2000);
-            });
-          }
-        </script>
+            }
 
-        <div class="content-backdrop fade"></div>
+            function copyWalletAddress(address) {
+              if (!address || address === 'N/A') return;
+              if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(address)
+                  .then(showCopySuccess)
+                  .catch(() => fallbackCopyText(address));
+              } else {
+                fallbackCopyText(address);
+              }
+            }
+
+            function fallbackCopyText(text) {
+              const tempInput = document.createElement('textarea');
+              tempInput.value = text;
+              tempInput.setAttribute('readonly', '');
+              tempInput.style.position = 'absolute';
+              tempInput.style.left = '-9999px';
+              document.body.appendChild(tempInput);
+              tempInput.select();
+              document.execCommand('copy');
+              document.body.removeChild(tempInput);
+              showCopySuccess();
+            }
+          </script>
+
+          <div class="content-backdrop fade"></div>
+        </div>
+        <!-- Content wrapper -->
       </div>
-      <!-- Content wrapper -->
+      <!-- / Layout page -->
     </div>
-    <!-- / Layout page -->
-  </div>
 
-  <!-- Overlay -->
-  <div class="layout-overlay layout-menu-toggle"></div>
+    <!-- Overlay -->
+    <div class="layout-overlay layout-menu-toggle"></div>
   </div>
   <!-- / Layout wrapper -->
 
   <!-- Core JS -->
-  <!-- build:js assets/vendor/js/core.js -->
   <script src="../assets/vendor/libs/jquery/jquery.js"></script>
   <script src="../assets/vendor/libs/popper/popper.js"></script>
   <script src="../assets/vendor/js/bootstrap.js"></script>
   <script src="../assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
-
   <script src="../assets/vendor/js/menu.js"></script>
-  <!-- endbuild -->
 
   <!-- Vendors JS -->
   <script src="../assets/vendor/libs/apex-charts/apexcharts.js"></script>
@@ -538,7 +663,6 @@ $walletAddress = $walletAddresses[$payment_method] ?? 'N/A';
   <!-- Page JS -->
   <script src="../assets/js/dashboards-analytics.js"></script>
 
-  <!-- Place this tag in your head or just before your close body tag. -->
   <script async defer src="https://buttons.github.io/buttons.js"></script>
 </body>
 

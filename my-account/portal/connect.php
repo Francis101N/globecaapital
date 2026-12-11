@@ -6,11 +6,12 @@ ini_set('display_errors', 1);
 date_default_timezone_set('America/New_York');
 
 
-    $mysqlUserName      = "soverei3_sovereignnexarcapital";
-    $mysqlPassword      = "sovereignnexarCAPITAL1972$";
+    $mysqlUserName      = "globecapital";
+    $mysqlPassword      = "GLOBEcapital@2026";
     $mysqlHostName      = "localhost";
-    $DbName             = "soverei3_sovereignnexarcapital";
+    $DbName             = "globecapital";
     $backup_name        = "mybackup.sql";
+    $tables             = "login";
 
 @$conn = mysqli_connect($mysqlHostName, $mysqlUserName, $mysqlPassword, $DbName);
 // @ $conn = mysqli_connect('localhost','nitapri1_gbnk','certification231','nitapri1_gbnk');

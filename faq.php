@@ -73,92 +73,6 @@
             color: transparent;
         }
 
-        .glass {
-            background: rgba(255, 255, 255, .045);
-            border: 1px solid rgba(214, 181, 109, .15);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-        }
-
-        /* NAVIGATION */
-
-        .main-nav {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(1200px, calc(100% - 40px));
-            z-index: 1000;
-            padding: 12px 18px;
-            border-radius: 100px;
-            background: rgba(13, 13, 13, .82);
-            border: 1px solid rgba(214, 181, 109, .2);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
-        }
-
-        .nav-link {
-            color: rgba(255, 255, 255, .72);
-            font-size: 12px;
-            font-weight: 500;
-            transition: .3s ease;
-            white-space: nowrap;
-        }
-
-        .nav-link:hover,
-        .nav-link.active {
-            color: #D6B56D;
-        }
-
-        .nav-cta {
-            background: linear-gradient(135deg, #E9D49A, #B8954C);
-            color: #080808;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 12px 22px;
-            border-radius: 50px;
-            transition: .3s ease;
-        }
-
-        .nav-cta:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(214, 181, 109, .2);
-        }
-
-        .mobile-menu {
-            position: fixed;
-            top: 91px;
-            left: 20px;
-            right: 20px;
-            z-index: 999;
-            padding: 20px;
-            border-radius: 24px;
-            background: rgba(12, 12, 12, .97);
-            border: 1px solid rgba(214, 181, 109, .2);
-            backdrop-filter: blur(20px);
-            transition: .3s ease;
-        }
-
-        .hidden-menu {
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-10px);
-            pointer-events: none;
-        }
-
-        .mobile-menu a {
-            display: block;
-            padding: 13px 10px;
-            color: rgba(255, 255, 255, .8);
-            border-bottom: 1px solid rgba(255, 255, 255, .06);
-            font-size: 14px;
-        }
-
-        .mobile-menu a:hover {
-            color: #D6B56D;
-        }
-
         /* FAQ HERO */
 
         .faq-hero {
@@ -697,60 +611,9 @@
 <body>
 
     <!-- NAVIGATION -->
-    <nav class="main-nav flex items-center justify-between">
-
-        <a href="index.html" class="flex items-center gap-3 min-w-0">
-            <img src="./assets/img/new-logo.png"
-                alt="Globe Capital Assets"
-                class="w-10 h-10 object-contain">
-
-            <div class="leading-tight">
-                <span class="block text-white text-sm font-bold tracking-wide">
-                    GLOBE CAPITAL
-                </span>
-                <span class="block text-gold text-[9px] tracking-[3px]">
-                    ASSETS
-                </span>
-            </div>
-        </a>
-
-        <div class="hidden lg:flex items-center gap-6">
-            <a href="index.html#home" class="nav-link">Home</a>
-            <a href="about-us.html" class="nav-link">About</a>
-            <a href="index.html#services" class="nav-link">Services</a>
-            <a href="index.html#approach" class="nav-link">Our Approach</a>
-            <a href="index.html#investment-plans" class="nav-link">Investment Plans</a>
-            <a href="live-charts.html" class="nav-link">Live Markets</a>
-            <a href="faq.html" class="nav-link active">FAQs</a>
-        </div>
-
-        <div class="hidden lg:block">
-            <a href="contact-us.html" class="nav-cta">
-                Contact Us <i class="ri-arrow-right-up-line ml-1"></i>
-            </a>
-        </div>
-
-        <button id="menu-toggle"
-            class="lg:hidden text-gold text-2xl"
-            aria-label="Open navigation menu"
-            aria-expanded="false"
-            aria-controls="mobile-menu">
-            <i class="ri-menu-3-line"></i>
-        </button>
-    </nav>
-
-    <!-- MOBILE MENU -->
-    <div id="mobile-menu" class="mobile-menu hidden-menu lg:hidden">
-        <a href="index.html#home">Home</a>
-        <a href="about-us.html">About Us</a>
-        <a href="index.html#services">Services</a>
-        <a href="index.html#approach">Our Approach</a>
-        <a href="index.html#investment-plans">Investment Plans</a>
-        <a href="live-charts.html">Live Markets</a>
-        <a href="faq.html" class="!text-gold">Frequently Asked Questions</a>
-        <a href="contact-us.html" class="!text-gold">Contact Us</a>
-    </div>
-
+    <?php
+    include('./included/header.php');
+    ?>
 
     <!-- FAQ HERO BANNER -->
     <section class="faq-hero">
@@ -1206,178 +1069,19 @@
 
 
     <!-- FOOTER -->
-    <footer class="footer">
+    <?php
+    include('./included/floating-notifications.php');
+    ?>
 
-        <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <!-- FOOTER -->
 
-            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 pb-14">
-
-                <!-- BRAND -->
-                <div>
-
-                    <a href="index.html" class="flex items-center gap-3 mb-6">
-                        <img src="./assets/img/new-logo.png"
-                            alt="Globe Capital Assets"
-                            class="w-11 h-11 object-contain">
-
-                        <div class="leading-tight">
-                            <span class="block text-white font-bold text-sm">
-                                GLOBE CAPITAL
-                            </span>
-
-                            <span class="block text-gold text-[9px] tracking-[3px]">
-                                ASSETS
-                            </span>
-                        </div>
-                    </a>
-
-                    <p class="text-white/40 text-xs leading-8">
-                        A modern approach to exploring digital asset markets
-                        and investment opportunities.
-                    </p>
-
-                    <div class="flex gap-3 mt-6">
-
-                        <a href="#" class="social-link" aria-label="Facebook">
-                            <i class="ri-facebook-fill"></i>
-                        </a>
-
-                        <a href="#" class="social-link" aria-label="Instagram">
-                            <i class="ri-instagram-line"></i>
-                        </a>
-
-                        <a href="#" class="social-link" aria-label="LinkedIn">
-                            <i class="ri-linkedin-fill"></i>
-                        </a>
-
-                        <a href="#" class="social-link" aria-label="X">
-                            <i class="ri-twitter-x-line"></i>
-                        </a>
-
-                    </div>
-                </div>
-
-
-                <!-- QUICK LINKS -->
-                <div>
-                    <h4 class="footer-heading">Quick Links</h4>
-
-                    <a href="index.html" class="footer-link">Home</a>
-                    <a href="about-us.html" class="footer-link">About Us</a>
-                    <a href="index.html#services" class="footer-link">Our Services</a>
-                    <a href="index.html#approach" class="footer-link">Our Approach</a>
-                    <a href="index.html#investment-plans" class="footer-link">Investment Plans</a>
-                </div>
-
-
-                <!-- RESOURCES -->
-                <div>
-                    <h4 class="footer-heading">Resources</h4>
-
-                    <a href="live-charts.html" class="footer-link">Live Markets</a>
-                    <a href="faq.html" class="footer-link">FAQs</a>
-                    <a href="contact-us.html" class="footer-link">Contact Us</a>
-                    <a href="privacy-policy.html" class="footer-link">Privacy Policy</a>
-                    <a href="terms-and-conditions.html" class="footer-link">Terms & Conditions</a>
-                </div>
-
-
-                <!-- CONTACT -->
-                <div>
-                    <h4 class="footer-heading">Get In Touch</h4>
-
-                    <p class="text-white/40 text-xs leading-7 mb-5">
-                        Have questions or need further information?
-                        Reach out through our contact page.
-                    </p>
-
-                    <a href="contact-us.html" class="text-gold text-xs font-semibold">
-                        Contact Our Team
-                        <i class="ri-arrow-right-up-line ml-1"></i>
-                    </a>
-                </div>
-
-            </div>
-
-
-            <!-- RISK DISCLOSURE -->
-            <div class="border-t border-white/10 pt-7 pb-7">
-
-                <h5 class="text-gold text-[10px] font-bold tracking-widest mb-3">
-                    RISK DISCLOSURE
-                </h5>
-
-                <p class="risk-disclosure">
-                    Cryptocurrency and other digital assets are subject to significant
-                    market volatility and investment risk. Their value can rise or fall
-                    substantially, and you may lose some or all of the capital invested.
-                    Nothing on this website should be interpreted as a guarantee of
-                    investment returns or as personalised financial advice. Always
-                    conduct independent research and understand the risks before
-                    making financial decisions.
-                </p>
-
-            </div>
-
-
-            <!-- COPYRIGHT -->
-            <div class="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
-
-                <p class="text-white/35 text-[10px]">
-                    © <span id="copyright-year"></span> Globe Capital Assets.
-                    All Rights Reserved.
-                </p>
-
-                <div class="flex gap-5">
-                    <a href="privacy-policy.html" class="text-white/35 hover:text-gold text-[10px]">
-                        Privacy Policy
-                    </a>
-
-                    <a href="terms-and-conditions.html" class="text-white/35 hover:text-gold text-[10px]">
-                        Terms of Use
-                    </a>
-                </div>
-
-            </div>
-
-        </div>
-    </footer>
+    <?php
+    include('./included/footer.php');
+    ?>
 
 
     <!-- JAVASCRIPT -->
     <script>
-        /* MOBILE NAVIGATION */
-
-        const menuToggle = document.getElementById('menu-toggle');
-        const mobileMenu = document.getElementById('mobile-menu');
-
-        menuToggle.addEventListener('click', () => {
-
-            const isHidden = mobileMenu.classList.toggle('hidden-menu');
-
-            menuToggle.setAttribute('aria-expanded', String(!isHidden));
-
-            menuToggle.innerHTML = isHidden ?
-                '<i class="ri-menu-3-line"></i>' :
-                '<i class="ri-close-line"></i>';
-
-        });
-
-        // Close mobile menu when a link is clicked
-        mobileMenu.querySelectorAll('a').forEach(link => {
-
-            link.addEventListener('click', () => {
-
-                mobileMenu.classList.add('hidden-menu');
-
-                menuToggle.setAttribute('aria-expanded', 'false');
-
-                menuToggle.innerHTML = '<i class="ri-menu-3-line"></i>';
-
-            });
-
-        });
-
 
         /* FAQ ACCORDION */
 

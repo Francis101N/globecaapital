@@ -42,31 +42,35 @@ $profit = isset($profitRates[$normalizedPackage]) ? $amount * $profitRates[$norm
 $stmt = $conn->prepare("INSERT INTO deposit (username, package, payment_method, amount, profit, wallet_address, status, created_at)
                         VALUES (?, ?, ?, ?, ?, ?, 'Pending', NOW())");
 
+$inserted = false;
 if ($stmt) {
   $stmt->bind_param("sssdds", $username, $package, $payment_method, $amount, $profit, $wallet_address);
-  $stmt->execute();
+  $inserted = $stmt->execute();
+  $stmt->close();
+}
 
-  $safeUsername = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
-  $safePackage = htmlspecialchars($package ?: 'Standard Tier', ENT_QUOTES, 'UTF-8');
-  $safeMethod = htmlspecialchars($payment_method ?: 'CRYPTO', ENT_QUOTES, 'UTF-8');
-  $safeWallet = htmlspecialchars($wallet_address ?: 'Assigned by Desk', ENT_QUOTES, 'UTF-8');
-  $formattedAmount = number_format($amount, 2);
-  $formattedProfit = number_format($profit, 2);
-  $currentYear = date('Y');
+$safeUsername = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
+$safePackage = htmlspecialchars($package ?: 'Standard Tier', ENT_QUOTES, 'UTF-8');
+$safeMethod = htmlspecialchars($payment_method ?: 'CRYPTO', ENT_QUOTES, 'UTF-8');
+$safeWallet = htmlspecialchars($wallet_address ?: 'Assigned by Desk', ENT_QUOTES, 'UTF-8');
+$formattedAmount = number_format($amount, 2);
+$formattedProfit = number_format($profit, 2);
+$currentYear = date('Y');
 
+if ($inserted) {
   // ===================== ADMIN EMAIL NOTIFICATION =====================
   $admin = new PHPMailer();
   $admin->isSMTP();
-  $admin->Host = 'mail.sovereignnexarcapital.net';
+  $admin->Host = 'mail.globecapitalassets.com';
   $admin->SMTPAuth = true;
   $admin->Port = 465;
   $admin->SMTPSecure = 'ssl';
   $admin->Username = '';
   $admin->Password = '';
   $admin->From = '';
-  $admin->FromName = 'Sovereign Nexar Capital';
+  $admin->FromName = 'Globe Capital Assets';
   $admin->isHTML(true);
-  $admin->addAddress('sovereignnexarcapitalorganizat@gmail.com');
+  $admin->addAddress('support@globecapitalassets.com');
   $admin->Subject = "New Deposit Alert - " . $safeUsername . " ($" . $formattedAmount . ")";
 
   $admin->Body = '
@@ -74,19 +78,19 @@ if ($stmt) {
   <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <title>New Deposit Alert | Sovereign Nexar Capital</title>
+    <title>New Deposit Alert | Globe Capital Assets</title>
   </head>
-  <body style="margin:0;padding:24px 12px;background-color:#0e1014;font-family:Inter,Segoe UI,Arial,sans-serif;color:#f8fafc;">
+  <body style="margin:0;padding:24px 12px;background-color:#080808;font-family:Inter,Segoe UI,Arial,sans-serif;color:#f8f5ec;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
       <tr>
         <td align="center">
-          <table role="presentation" width="100%" style="max-width:500px;background-color:#16191f;border:1px solid rgba(255,255,255,0.12);border-radius:20px;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,0.55);">
+          <table role="presentation" width="100%" style="max-width:500px;background-color:#12100b;border:1px solid rgba(214,181,109,0.28);border-radius:20px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,0.65);">
             <tr>
-              <td style="padding:22px 28px 16px;border-bottom:1px solid rgba(255,255,255,0.08);background-color:#12151b;">
-                <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#fbbf24;margin-bottom:5px;">
+              <td style="padding:22px 28px 16px;border-bottom:1px solid rgba(214,181,109,0.20);background-color:#19160f;">
+                <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#D6B56D;margin-bottom:5px;">
                   Pending Verification
                 </div>
-                <div style="font-size:17px;font-weight:700;color:#ffffff;">
+                <div style="font-size:17px;font-weight:700;color:#E9D49A;">
                   New Cryptocurrency Deposit Alert
                 </div>
               </td>
@@ -94,55 +98,55 @@ if ($stmt) {
 
             <tr>
               <td style="padding:24px 28px;">
-                <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#cbd5e1;">
-                  Hello <strong style="color:#ffffff;">Admin</strong>,
+                <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#e9dfc8;">
+                  Hello <strong style="color:#fffaf0;">Admin</strong>,
                 </p>
-                <p style="margin:0 0 18px;font-size:13px;line-height:1.65;color:#94a3b8;">
-                  A client has submitted a new deposit request on <strong style="color:#ffffff;">Sovereign Nexar Capital</strong>. Review the transaction details below and approve it in the admin panel once confirmed on-chain:
+                <p style="margin:0 0 18px;font-size:13px;line-height:1.65;color:#b6ad99;">
+                  A client has submitted a new deposit request on <strong style="color:#E9D49A;">Globe Capital Assets</strong>. Review the transaction details below and approve it in the admin panel once confirmed on-chain:
                 </p>
 
-                <div style="margin:0 0 18px;padding:16px 18px;background-color:#1d222b;border:1px solid rgba(147,197,253,0.28);border-radius:14px;">
+                <div style="margin:0 0 18px;padding:16px 18px;background-color:#0b0a07;border:1px solid rgba(214,181,109,0.24);border-radius:14px;">
                   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                     <tr>
-                      <td style="padding:7px 0;font-size:13px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.06);">Client Username:</td>
-                      <td style="padding:7px 0;font-size:13px;font-weight:700;color:#ffffff;text-align:right;border-bottom:1px solid rgba(255,255,255,0.06);">' . $safeUsername . '</td>
+                      <td style="padding:7px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Client Username:</td>
+                      <td style="padding:7px 0;font-size:13px;font-weight:700;color:#fffaf0;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safeUsername . '</td>
                     </tr>
                     <tr>
-                      <td style="padding:7px 0;font-size:13px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.06);">Investment Tier:</td>
-                      <td style="padding:7px 0;font-size:13px;font-weight:600;color:#93c5fd;text-align:right;border-bottom:1px solid rgba(255,255,255,0.06);">' . $safePackage . '</td>
+                      <td style="padding:7px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Investment Tier:</td>
+                      <td style="padding:7px 0;font-size:13px;font-weight:600;color:#E9D49A;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safePackage . '</td>
                     </tr>
                     <tr>
-                      <td style="padding:7px 0;font-size:13px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.06);">Deposit Amount:</td>
-                      <td style="padding:7px 0;font-size:13px;font-weight:700;color:#34d399;text-align:right;border-bottom:1px solid rgba(255,255,255,0.06);">$' . $formattedAmount . '</td>
+                      <td style="padding:7px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Deposit Amount:</td>
+                      <td style="padding:7px 0;font-size:13px;font-weight:700;color:#34d399;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">$' . $formattedAmount . '</td>
                     </tr>
                     <tr>
-                      <td style="padding:7px 0;font-size:13px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.06);">Estimated Profit:</td>
-                      <td style="padding:7px 0;font-size:13px;font-weight:600;color:#e2e8f0;text-align:right;border-bottom:1px solid rgba(255,255,255,0.06);">+$' . $formattedProfit . '</td>
+                      <td style="padding:7px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Estimated Profit:</td>
+                      <td style="padding:7px 0;font-size:13px;font-weight:600;color:#E9D49A;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">+$' . $formattedProfit . '</td>
                     </tr>
                     <tr>
-                      <td style="padding:7px 0;font-size:13px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.06);">Payment Method:</td>
-                      <td style="padding:7px 0;font-size:13px;font-weight:600;color:#e2e8f0;text-align:right;border-bottom:1px solid rgba(255,255,255,0.06);">' . $safeMethod . '</td>
+                      <td style="padding:7px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Payment Method:</td>
+                      <td style="padding:7px 0;font-size:13px;font-weight:600;color:#e9dfc8;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safeMethod . '</td>
                     </tr>
                     <tr>
-                      <td style="padding:7px 0;font-size:13px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.06);">Target Wallet:</td>
-                      <td style="padding:7px 0;font-size:12px;color:#cbd5e1;text-align:right;word-break:break-all;border-bottom:1px solid rgba(255,255,255,0.06);">' . $safeWallet . '</td>
+                      <td style="padding:7px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Target Wallet:</td>
+                      <td style="padding:7px 0;font-size:12px;color:#e9dfc8;text-align:right;word-break:break-all;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safeWallet . '</td>
                     </tr>
                     <tr>
-                      <td style="padding:7px 0;font-size:13px;color:#94a3b8;">Status:</td>
-                      <td style="padding:7px 0;font-size:13px;font-weight:700;color:#fbbf24;text-align:right;">Pending</td>
+                      <td style="padding:7px 0;font-size:13px;color:#b6ad99;">Status:</td>
+                      <td style="padding:7px 0;font-size:13px;font-weight:700;color:#D6B56D;text-align:right;">Pending</td>
                     </tr>
                   </table>
                 </div>
 
-                <p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">
-                  Log in to your Sovereign Nexar Capital control panel to verify and approve this deposit.
+                <p style="margin:0;font-size:12px;line-height:1.6;color:#968d7a;">
+                  Log in to your Globe Capital Assets control panel to verify and approve this deposit.
                 </p>
               </td>
             </tr>
 
             <tr>
-              <td style="padding:14px 28px;border-top:1px solid rgba(255,255,255,0.07);background-color:#12151b;text-align:center;font-size:11px;color:#64748b;">
-                &copy; ' . $currentYear . ' Sovereign Nexar Capital Notification System. All Rights Reserved.
+              <td style="padding:14px 28px;border-top:1px solid rgba(214,181,109,0.18);background-color:#19160f;text-align:center;font-size:11px;color:#968d7a;">
+                &copy; ' . $currentYear . ' Globe Capital Assets Notification System. All Rights Reserved.
               </td>
             </tr>
           </table>
@@ -160,20 +164,22 @@ if ($stmt) {
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deposit Confirmation | Sovereign Nexar Capital</title>
+    <title>Deposit Confirmation | Globe Capital Assets</title>
+    <link rel="icon" type="image/png" href="../assets/img/new-logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <meta http-equiv="refresh" content="6;url=deposit-list.php">
     <style>
       :root {
-        --bg-charcoal: #16191f;
-        --border-subtle: rgba(255, 255, 255, 0.11);
-        --text-primary: #f8fafc;
-        --text-muted: #94a3b8;
-        --accent-blue: #3b82f6;
-        --accent-light: #93c5fd;
-        --accent-glow: rgba(59, 130, 246, 0.28);
+        --bg-black: #080808;
+        --border-gold: rgba(214, 181, 109, 0.28);
+        --text-primary: #f8f5ec;
+        --text-muted: #b6ad99;
+        --gold-bright: #E9D49A;
+        --gold-mid: #D6B56D;
+        --gold-deep: #A8873E;
+        --gold-glow: rgba(214, 181, 109, 0.24);
         --success-emerald: #34d399;
       }
 
@@ -192,12 +198,11 @@ if ($stmt) {
         padding: 1.25rem;
         font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
         color: var(--text-primary);
-        background-color: var(--bg-charcoal);
+        background-color: var(--bg-black);
         background-image:
-          radial-gradient(ellipse at 50% 15%, rgba(59, 130, 246, 0.16) 0%, transparent 58%),
-          linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-        background-size: 100% 100%, 44px 44px, 44px 44px;
+          radial-gradient(ellipse at 20% 12%, rgba(214, 181, 109, 0.16) 0%, transparent 45%),
+          radial-gradient(ellipse at 85% 88%, rgba(168, 135, 62, 0.10) 0%, transparent 45%),
+          linear-gradient(145deg, rgba(8, 8, 8, 0.98), rgba(17, 15, 10, 0.98));
       }
 
       .success-box {
@@ -205,28 +210,39 @@ if ($stmt) {
         width: 100%;
         max-width: 480px;
         text-align: center;
-        padding: 2.5rem 2rem;
-        background: linear-gradient(155deg, rgba(28, 32, 40, 0.92), rgba(20, 23, 29, 0.96));
+        padding: 2.35rem 2rem;
+        background: linear-gradient(145deg, rgba(25, 22, 15, 0.90), rgba(12, 12, 11, 0.95));
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
-        border: 1px solid var(--border-subtle);
+        border: 1px solid var(--border-gold);
         border-radius: 24px;
         box-shadow:
-          0 26px 55px -12px rgba(0, 0, 0, 0.72),
-          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+          0 26px 55px -12px rgba(0, 0, 0, 0.78),
+          inset 0 1px 0 rgba(255, 232, 180, 0.10);
         overflow: hidden;
       }
 
       .success-box::before {
         content: "";
         position: absolute;
-        top: -60px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 240px;
-        height: 120px;
-        background: radial-gradient(circle, var(--accent-glow) 0%, transparent 72%);
+        top: 0;
+        left: 14%;
+        width: 72%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(233, 212, 154, 0.8), transparent);
         pointer-events: none;
+      }
+
+      .brand-logo {
+        position: relative;
+        z-index: 1;
+        margin-bottom: 1rem;
+      }
+
+      .brand-logo img {
+        width: 128px;
+        height: auto;
+        display: inline-block;
       }
 
       .status-badge {
@@ -236,14 +252,14 @@ if ($stmt) {
         align-items: center;
         gap: 0.45rem;
         padding: 0.35rem 0.9rem;
-        margin-bottom: 1.25rem;
+        margin-bottom: 1.15rem;
         font-size: 0.72rem;
-        font-weight: 600;
+        font-weight: 700;
         letter-spacing: 0.09em;
         text-transform: uppercase;
-        color: #6ee7b7;
-        background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(52, 211, 153, 0.28);
+        color: var(--gold-bright);
+        background: rgba(214, 181, 109, 0.12);
+        border: 1px solid rgba(214, 181, 109, 0.34);
         border-radius: 999px;
       }
 
@@ -252,32 +268,33 @@ if ($stmt) {
         height: 6px;
         border-radius: 50%;
         background: var(--success-emerald);
-        box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+        box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
       }
 
       .success-icon {
         position: relative;
         z-index: 1;
-        width: 62px;
-        height: 62px;
-        margin: 0 auto 1.25rem;
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 1.15rem;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.75rem;
-        color: var(--success-emerald);
-        background: rgba(52, 211, 153, 0.12);
-        border: 1px solid rgba(52, 211, 153, 0.3);
+        font-size: 1.7rem;
+        color: var(--gold-bright);
+        background: rgba(214, 181, 109, 0.12);
+        border: 1px solid rgba(233, 212, 154, 0.42);
+        box-shadow: 0 0 24px var(--gold-glow);
       }
 
       h4 {
         position: relative;
         z-index: 1;
-        font-size: 1.45rem;
+        font-size: 1.4rem;
         font-weight: 700;
         letter-spacing: -0.02em;
-        color: #ffffff;
+        color: var(--gold-bright);
         margin-bottom: 0.65rem;
       }
 
@@ -291,26 +308,28 @@ if ($stmt) {
       }
 
       .lead-copy strong {
-        color: #ffffff;
+        color: #fffaf0;
       }
 
       .summary-strip {
         position: relative;
         z-index: 1;
         display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
         justify-content: space-between;
         align-items: center;
         padding: 0.85rem 1rem;
         margin-bottom: 1.35rem;
         font-size: 0.84rem;
         color: var(--text-muted);
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(5, 5, 5, 0.72);
+        border: 1px solid rgba(214, 181, 109, 0.22);
         border-radius: 14px;
       }
 
       .summary-strip strong {
-        color: var(--accent-light);
+        color: var(--gold-bright);
       }
 
       .progress-track {
@@ -318,7 +337,7 @@ if ($stmt) {
         z-index: 1;
         width: 100%;
         height: 4px;
-        background: rgba(255, 255, 255, 0.08);
+        background: rgba(214, 181, 109, 0.14);
         border-radius: 999px;
         overflow: hidden;
         margin-bottom: 1rem;
@@ -327,7 +346,7 @@ if ($stmt) {
       .progress-fill {
         height: 100%;
         width: 0%;
-        background: linear-gradient(90deg, #3b82f6, #93c5fd);
+        background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
         border-radius: 999px;
         animation: fillBar 6s linear forwards;
       }
@@ -340,29 +359,29 @@ if ($stmt) {
         margin-bottom: 1.25rem;
       }
 
-      .btn-frost-go {
+      .btn-gold-go {
         position: relative;
         z-index: 1;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 0.72rem 1.6rem;
+        padding: 0.75rem 1.7rem;
         font-size: 0.78rem;
-        font-weight: 600;
+        font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: #ffffff;
+        color: #100e09;
         text-decoration: none;
-        background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(255, 255, 255, 0.08));
-        border: 1px solid rgba(147, 197, 253, 0.38);
-        border-radius: 12px;
+        background: linear-gradient(135deg, var(--gold-bright), #B99249);
+        border: 1px solid rgba(233, 212, 154, 0.65);
+        border-radius: 999px;
         transition: all 0.22s ease;
       }
 
-      .btn-frost-go:hover {
-        background: linear-gradient(135deg, rgba(59, 130, 246, 0.45), rgba(59, 130, 246, 0.2));
-        border-color: rgba(147, 197, 253, 0.65);
-        color: #ffffff;
+      .btn-gold-go:hover {
+        background: linear-gradient(135deg, #f2dfad, #c49a4b);
+        box-shadow: 0 0 22px rgba(214, 181, 109, 0.28);
+        color: #100e09;
       }
 
       @keyframes fillBar {
@@ -373,6 +392,10 @@ if ($stmt) {
   </head>
   <body>
     <div class="success-box">
+      <div class="brand-logo">
+        <img src="../assets/img/new-logo.png" alt="Globe Capital Assets Logo">
+      </div>
+
       <div class="status-badge">
         <span class="dot"></span>
         <span>Deposit Logged</span>
@@ -394,7 +417,7 @@ if ($stmt) {
       </div>
 
       <p class="redirect-note">Redirecting to your deposit history in 6 seconds...</p>
-      <a href="deposit-list.php" class="btn-frost-go">View Deposit List &rarr;</a>
+      <a href="deposit-list.php" class="btn-gold-go">View Deposit List &rarr;</a>
     </div>
   </body>
   </html>';
@@ -405,7 +428,8 @@ if ($stmt) {
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deposit Error | Sovereign Nexar Capital</title>
+    <title>Deposit Error | Globe Capital Assets</title>
+    <link rel="icon" type="image/png" href="../assets/img/new-logo.png" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
       body {
@@ -416,17 +440,25 @@ if ($stmt) {
         padding: 1.25rem;
         margin: 0;
         font-family: "Inter", sans-serif;
-        color: #f8fafc;
-        background-color: #16191f;
+        color: #f8f5ec;
+        background-color: #080808;
+        background-image:
+          radial-gradient(ellipse at 50% 15%, rgba(214, 181, 109, 0.12) 0%, transparent 55%),
+          linear-gradient(145deg, rgba(8, 8, 8, 0.98), rgba(17, 15, 10, 0.98));
       }
       .err-box {
         max-width: 460px;
         width: 100%;
         padding: 2.25rem 2rem;
         text-align: center;
-        background: rgba(24, 28, 36, 0.92);
-        border: 1px solid rgba(248, 113, 113, 0.35);
-        border-radius: 20px;
+        background: linear-gradient(145deg, rgba(25, 22, 15, 0.90), rgba(12, 12, 11, 0.95));
+        border: 1px solid rgba(248, 113, 113, 0.38);
+        border-radius: 22px;
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      }
+      .err-box img {
+        width: 120px;
+        margin-bottom: 1rem;
       }
       h5 {
         margin: 0 0 0.6rem;
@@ -436,15 +468,16 @@ if ($stmt) {
       p {
         margin: 0;
         font-size: 0.9rem;
-        color: #94a3b8;
+        color: #b6ad99;
         line-height: 1.6;
       }
     </style>
   </head>
   <body>
     <div class="err-box">
+      <img src="../assets/img/new-logo.png" alt="Globe Capital Assets Logo">
       <h5>Unable to Save Deposit</h5>
-      <p>Something went wrong while recording your cryptocurrency deposit. Please try again shortly or contact support.</p>
+      <p>Something went wrong while recording your cryptocurrency deposit. Please try again shortly or contact Globe Capital Assets support.</p>
     </div>
   </body>
   </html>';

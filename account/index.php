@@ -31,11 +31,11 @@ if (isset($_GET['error'])) {
 
 <head>
     <meta charset="utf-8" />
-    <title>Login | Sovereign Nexar Capital</title>
+    <title>Login | Globe Capital Assets</title>
     <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
-    <meta content="Secure client portal sign-in for Sovereign Nexar Capital" name="description" />
-    <meta content="Sovereign Nexar Capital" name="author" />
-    <link rel="shortcut icon" href="./img/edited.png" type="image/png">
+    <meta content="Secure client portal sign-in for Globe Capital Assets" name="description" />
+    <meta content="Globe Capital Assets" name="author" />
+    <link rel="shortcut icon" href="../assets/img/new-logo.png" type="image/png">
 
     <!-- ================== BEGIN BASE CSS STYLE ================== -->
     <link href="assets/plugins/jquery-ui/themes/base/minified/jquery-ui.min.css" rel="stylesheet" />
@@ -48,22 +48,22 @@ if (isset($_GET['error'])) {
 
     <style>
         /* =========================================================
-           SNC CLIENT PORTAL LOGIN (LIGHT-DARK #16191F + FROSTED GLASS)
+           GLOBE CAPITAL ASSETS CLIENT PORTAL (BLACK + GOLD GLASS)
            ========================================================= */
         html,
         body {
             min-height: 100%;
             margin: 0;
             padding: 0;
-            background-color: #16191f !important;
-            color: #f8fafc !important;
+            background-color: #080808 !important;
+            color: #f8f5ec !important;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         }
 
         .snc-login-body {
             position: relative;
             min-height: 100vh;
-            background-image: url("img/walll.jpg");
+            background-image: none;
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -77,8 +77,9 @@ if (isset($_GET['error'])) {
             position: fixed;
             inset: 0;
             background:
-                radial-gradient(ellipse at 50% 18%, rgba(96, 165, 250, 0.11) 0%, transparent 60%),
-                linear-gradient(180deg, rgba(22, 25, 31, 0.84) 0%, rgba(22, 25, 31, 0.92) 100%);
+                radial-gradient(ellipse at 16% 12%, rgba(214, 181, 109, 0.15) 0%, transparent 42%),
+                radial-gradient(ellipse at 88% 82%, rgba(168, 135, 62, 0.10) 0%, transparent 38%),
+                linear-gradient(145deg, rgba(8, 8, 8, 0.97), rgba(17, 15, 10, 0.96));
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
             pointer-events: none;
@@ -145,20 +146,20 @@ if (isset($_GET['error'])) {
             font-size: 0.78rem;
             font-weight: 500;
             letter-spacing: 0.04em;
-            color: #cbd5e1 !important;
+            color: #d8d0bd !important;
             background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 10px;
+            border: 1px solid rgba(214, 181, 109, 0.24);
+            border-radius: 999px;
             text-decoration: none !important;
             transition: all 0.22s ease;
         }
 
         .snc-back-link:hover {
-            color: #ffffff !important;
-            background: rgba(59, 130, 246, 0.18);
-            border-color: rgba(147, 197, 253, 0.45);
+            color: #fffaf0 !important;
+            background: rgba(214, 181, 109, 0.12);
+            border-color: rgba(214, 181, 109, 0.48);
         }
 
         /* Centered Frosted Glass Card */
@@ -166,12 +167,24 @@ if (isset($_GET['error'])) {
             width: 100%;
             max-width: 460px;
             padding: 2.35rem 2.1rem;
-            background: rgba(22, 25, 31, 0.72);
+            background: linear-gradient(145deg, rgba(25, 22, 15, 0.88), rgba(12, 12, 11, 0.88));
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 24px;
-            box-shadow: 0 24px 54px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(214, 181, 109, 0.18);
+            border-radius: 28px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.58), 0 0 42px rgba(214, 181, 109, 0.06), inset 0 1px 0 rgba(255, 232, 180, 0.08);
+        }
+
+        .snc-login-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 12%;
+            width: 76%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(233, 212, 154, 0.8), transparent);
         }
 
         .snc-login-kicker {
@@ -183,9 +196,9 @@ if (isset($_GET['error'])) {
             font-weight: 600;
             letter-spacing: 0.14em;
             text-transform: uppercase;
-            color: #93c5fd;
-            background: rgba(59, 130, 246, 0.14);
-            border: 1px solid rgba(147, 197, 253, 0.28);
+            color: #E9D49A;
+            background: rgba(214, 181, 109, 0.10);
+            border: 1px solid rgba(214, 181, 109, 0.30);
             border-radius: 999px;
             margin-bottom: 0.9rem;
         }
@@ -194,14 +207,14 @@ if (isset($_GET['error'])) {
             font-size: 1.55rem;
             font-weight: 600;
             letter-spacing: -0.02em;
-            color: #ffffff;
+            color: #fffaf0;
             margin: 0 0 0.45rem;
         }
 
         .snc-login-subtitle {
             font-size: 0.9rem;
             line-height: 1.6;
-            color: #a1a9b8;
+            color: #b6ad99;
             margin-bottom: 1.65rem;
         }
 
@@ -215,14 +228,14 @@ if (isset($_GET['error'])) {
             font-size: 0.86rem;
             line-height: 1.5;
             font-weight: 500;
-            color: #fde68a;
-            background: rgba(245, 158, 11, 0.12);
-            border: 1px solid rgba(251, 191, 36, 0.35);
-            border-radius: 12px;
+            color: #f5dfaa;
+            background: rgba(214, 181, 109, 0.10);
+            border: 1px solid rgba(214, 181, 109, 0.30);
+            border-radius: 999px;
         }
 
         .snc-error-alert i {
-            color: #fbbf24;
+            color: #E9D49A;
             margin-top: 0.15rem;
             flex-shrink: 0;
         }
@@ -237,7 +250,7 @@ if (isset($_GET['error'])) {
             font-size: 0.8rem;
             font-weight: 500;
             letter-spacing: 0.04em;
-            color: #cbd5e1;
+            color: #d8d0bd;
             margin-bottom: 0.5rem;
         }
 
@@ -250,7 +263,7 @@ if (isset($_GET['error'])) {
         .snc-input-icon {
             position: absolute;
             left: 1rem;
-            color: #7c8596;
+            color: #9b8d6d;
             font-size: 0.92rem;
             pointer-events: none;
         }
@@ -261,9 +274,9 @@ if (isset($_GET['error'])) {
             padding: 0.65rem 1rem 0.65rem 2.65rem;
             font-size: 0.92rem;
             color: #f8fafc !important;
-            background: rgba(15, 17, 22, 0.68) !important;
-            border: 1px solid rgba(255, 255, 255, 0.13) !important;
-            border-radius: 12px !important;
+            background: rgba(5, 5, 5, 0.72) !important;
+            border: 1px solid rgba(214, 181, 109, 0.22) !important;
+            border-radius: 999px !important;
             box-shadow: none !important;
             outline: none;
             transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
@@ -274,13 +287,13 @@ if (isset($_GET['error'])) {
         }
 
         .snc-glass-input::placeholder {
-            color: #7c8596;
+            color: #9b8d6d;
         }
 
         .snc-glass-input:focus {
-            background: rgba(15, 17, 22, 0.9) !important;
-            border-color: rgba(147, 197, 253, 0.55) !important;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16) !important;
+            background: rgba(5, 5, 5, 0.94) !important;
+            border-color: rgba(214, 181, 109, 0.60) !important;
+            box-shadow: 0 0 0 3px rgba(214, 181, 109, 0.13) !important;
         }
 
         .snc-pw-toggle {
@@ -288,7 +301,7 @@ if (isset($_GET['error'])) {
             right: 0.85rem;
             background: transparent;
             border: none;
-            color: #94a3b8;
+            color: #b5a77f;
             font-size: 0.92rem;
             padding: 0.25rem;
             cursor: pointer;
@@ -296,7 +309,7 @@ if (isset($_GET['error'])) {
         }
 
         .snc-pw-toggle:hover {
-            color: #ffffff;
+            color: #fffaf0;
         }
 
         /* Blurred Transparent Action Buttons */
@@ -318,22 +331,22 @@ if (isset($_GET['error'])) {
             font-weight: 600;
             letter-spacing: 0.07em;
             text-transform: uppercase;
-            color: #ffffff !important;
-            background: rgba(59, 130, 246, 0.22);
+            color: #100e09 !important;
+            background: linear-gradient(135deg, #E9D49A, #B99249);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(147, 197, 253, 0.45);
-            border-radius: 12px;
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(214, 181, 109, 0.48);
+            border-radius: 999px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(214, 181, 109, 0.18);
             cursor: pointer;
             text-decoration: none !important;
             transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .btn-frost-primary:hover {
-            background: rgba(59, 130, 246, 0.34);
-            border-color: rgba(147, 197, 253, 0.7);
-            box-shadow: 0 0 24px rgba(59, 130, 246, 0.28);
+            background: linear-gradient(135deg, #f2dfad, #c49a4b);
+            border-color: rgba(233, 212, 154, 0.85);
+            box-shadow: 0 0 24px rgba(214, 181, 109, 0.18);
             transform: translateY(-2px);
         }
 
@@ -348,19 +361,19 @@ if (isset($_GET['error'])) {
             font-weight: 600;
             letter-spacing: 0.07em;
             text-transform: uppercase;
-            color: #e2e8f0 !important;
-            background: rgba(255, 255, 255, 0.06);
+            color: #e9dfc8 !important;
+            background: rgba(214, 181, 109, 0.06);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 12px;
+            border: 1px solid rgba(214, 181, 109, 0.18);
+            border-radius: 999px;
             text-decoration: none !important;
             transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .btn-frost-secondary:hover {
-            color: #ffffff !important;
-            background: rgba(255, 255, 255, 0.12);
+            color: #fffaf0 !important;
+            background: rgba(214, 181, 109, 0.12);
             border-color: rgba(147, 197, 253, 0.42);
             transform: translateY(-2px);
         }
@@ -368,16 +381,16 @@ if (isset($_GET['error'])) {
         .snc-security-note {
             margin-top: 1.5rem;
             padding-top: 1.15rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid rgba(214, 181, 109, 0.16);
             display: flex;
             align-items: center;
             gap: 0.55rem;
             font-size: 0.78rem;
-            color: #8f98a8;
+            color: #968d7a;
         }
 
         .snc-security-note i {
-            color: #93c5fd;
+            color: #E9D49A;
         }
 
         /* Footer */
@@ -388,7 +401,7 @@ if (isset($_GET['error'])) {
             padding-top: 1rem;
             text-align: center;
             font-size: 0.8rem;
-            color: #8f98a8;
+            color: #968d7a;
         }
 
         @media (max-width: 480px) {
@@ -396,6 +409,7 @@ if (isset($_GET['error'])) {
                 padding: 1.85rem 1.4rem;
                 border-radius: 20px;
             }
+
             .snc-login-actions {
                 grid-template-columns: 1fr;
             }
@@ -412,8 +426,8 @@ if (isset($_GET['error'])) {
 
         <!-- Top Logo & Return Link -->
         <div class="snc-login-topbar">
-            <a href="../" class="snc-login-logo" aria-label="Sovereign Nexar Capital Home">
-                <img src="../assets/img/edited.png" alt="Sovereign Nexar Capital Logo">
+            <a href="../" class="snc-login-logo" aria-label="Globe Capital Assets Home">
+                <img src="../assets/img/new-logo.png" alt="Globe Capital Assets Logo">
             </a>
             <a href="../" class="snc-back-link">
                 <i class="fa fa-arrow-left"></i>
@@ -428,7 +442,7 @@ if (isset($_GET['error'])) {
                 <span>Client Portal</span>
             </div>
 
-            <h1>Sovereign Nexar Capital</h1>
+            <h1>Welcome Back</h1>
             <p class="snc-login-subtitle">
                 Sign in securely to access your portfolio allocations, balances, and account activity.
             </p>
@@ -452,8 +466,7 @@ if (isset($_GET['error'])) {
                             class="snc-glass-input"
                             placeholder="Enter your account ID or username"
                             autofocus
-                            required
-                        />
+                            required />
                         <input type="hidden" name="code" value="" />
                     </div>
                 </div>
@@ -468,8 +481,7 @@ if (isset($_GET['error'])) {
                             name="password"
                             class="snc-glass-input has-toggle"
                             placeholder="Enter your password"
-                            required
-                        />
+                            required />
                         <button type="button" class="snc-pw-toggle" id="sncTogglePassword" aria-label="Toggle password visibility">
                             <i class="fa fa-eye" id="sncToggleIcon"></i>
                         </button>
@@ -495,13 +507,8 @@ if (isset($_GET['error'])) {
 
         <!-- Minimal Glass Footer -->
         <footer class="snc-login-footer">
-            &copy; <?php echo date('Y'); ?> Sovereign Nexar Capital. All Rights Reserved.
+            &copy; <?php echo date('Y'); ?> Globe Capital Assets. All Rights Reserved.
         </footer>
-
-        <!-- BEGIN btn-scroll-top -->
-        <a href="#" data-click="scroll-top" class="btn-scroll-top fade"><i class="ti-arrow-up"></i></a>
-        <!-- END btn-scroll-top -->
-
     </div>
 
     <!-- ================== BEGIN BASE JS ================== -->
@@ -518,7 +525,7 @@ if (isset($_GET['error'])) {
     <!-- ================== END PAGE LEVEL JS ================== -->
 
     <script>
-        $(document).ready(function () {
+        $(document).ready(function() {
             if (typeof App !== "undefined" && typeof App.init === "function") {
                 App.init();
             }
@@ -528,7 +535,7 @@ if (isset($_GET['error'])) {
             const pwIcon = document.getElementById("sncToggleIcon");
 
             if (toggleBtn && pwInput && pwIcon) {
-                toggleBtn.addEventListener("click", function () {
+                toggleBtn.addEventListener("click", function() {
                     const isPassword = pwInput.getAttribute("type") === "password";
                     pwInput.setAttribute("type", isPassword ? "text" : "password");
                     pwIcon.classList.toggle("fa-eye", !isPassword);

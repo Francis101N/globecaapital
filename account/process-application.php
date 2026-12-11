@@ -6,19 +6,19 @@ require_once('PHPMailer/PHPMailerAutoload.php');
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
   // Collect form data
-  $lname = trim($_POST['lname']);
-  $fname = trim($_POST['fname']);
-  $mname = trim($_POST['mname']);
-  $sex = trim($_POST['sex']);
-  $dob = trim($_POST['dob']);
-  $address = trim($_POST['address']);
-  $email = trim($_POST['email']);
-  $phone = trim($_POST['phone']);
-  $username = trim($_POST['username']);
-  $password = trim($_POST['password']);
-  $confirm = trim($_POST['confirm']);
+  $lname = trim($_POST['lname'] ?? '');
+  $fname = trim($_POST['fname'] ?? '');
+  $mname = trim($_POST['mname'] ?? '');
+  $sex = trim($_POST['sex'] ?? '');
+  $dob = trim($_POST['dob'] ?? '');
+  $address = trim($_POST['address'] ?? '');
+  $email = trim($_POST['email'] ?? '');
+  $phone = trim($_POST['phone'] ?? '');
+  $username = trim($_POST['username'] ?? '');
+  $password = trim($_POST['password'] ?? '');
+  $confirm = trim($_POST['confirm'] ?? '');
 
-  $referral = isset($_POST['ref']) && !empty($_POST['ref']) ? trim($_POST['ref']) : null;
+  $referral = isset($_POST['ref']) && trim($_POST['ref']) !== '' ? trim($_POST['ref']) : null;
   $ref_bonus = !empty($referral) ? '7' : null;
 
   // Validate password match
@@ -35,8 +35,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     exit;
   }
 
-  // ✅ Check if username already exists
-  $check_username = "SELECT * FROM registration WHERE username = ? LIMIT 1";
+  // Check if username already exists
+  $check_username = "SELECT id FROM registration WHERE username = ? LIMIT 1";
   $stmt_check = $conn->prepare($check_username);
   $stmt_check->bind_param("s", $username);
   $stmt_check->execute();
@@ -44,15 +44,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
   if ($result->num_rows > 0) {
     $error = 'Username already taken, try another to continue.';
+    $stmt_check->close();
     include('register.php');
     exit;
   }
   $stmt_check->close();
 
-  // ✅ Handle file upload
+  // Handle file upload
+  if (!isset($_FILES["userfile"]) || $_FILES["userfile"]["error"] !== UPLOAD_ERR_OK) {
+    $error = 'Please upload a valid passport or ID image.';
+    include('register.php');
+    exit;
+  }
+
   $target_dir = "uploads/";
-  if (!is_dir($target_dir))
-    mkdir($target_dir, 0777, true);
+  if (!is_dir($target_dir)) {
+    mkdir($target_dir, 0755, true);
+  }
 
   $file_name = time() . "_" . basename($_FILES["userfile"]["name"]);
   $target_file = $target_dir . $file_name;
@@ -72,11 +80,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
   $passport_path = $target_file;
 
-  // ✅ Generate account ID: first 3 letters of surname - random number - year of birth
+  // Generate account ID: first 3 letters of surname - random number - year of birth
   $year = date('Y', strtotime($dob));
   $account_id = strtoupper(substr($lname, 0, 3)) . '-' . rand(1000, 9999) . '-' . $year;
 
-  // ✅ Save to database (with referral)
+  // Save to database (with referral)
   $sql = "INSERT INTO registration (account_id, surname, firstname, middlename, sex, dob, address, email, phone, username, password, passport, ref, total_referral_bonus)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
   $stmt = $conn->prepare($sql);
@@ -105,7 +113,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
   if ($stmt->execute()) {
 
-    // ✅ If referral exists, give referral bonus to the referrer
+    // If referral exists, give referral bonus to the referrer
     if (!empty($referral)) {
       $bonus_update = "UPDATE registration SET total_referral_bonus = 7 WHERE username = ?";
       $stmt_bonus = $conn->prepare($bonus_update);
@@ -125,10 +133,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $currentYear = date('Y');
 
     $referralRowHtml = $safeReferral
-      ? '<tr><td style="padding:7px 0;font-size:13px;color:#94a3b8;">Referred By:</td><td style="padding:7px 0;font-size:13px;font-weight:600;color:#93c5fd;text-align:right;">' . $safeReferral . '</td></tr>'
+      ? '<tr><td style="padding:7px 0;font-size:13px;color:#b6ad99;">Referred By:</td><td style="padding:7px 0;font-size:13px;font-weight:600;color:#E9D49A;text-align:right;">' . $safeReferral . '</td></tr>'
       : '';
 
-    // ✅ Send Styled HTML Welcome Email to User
+    // Send Styled HTML Welcome Email to Client (Black & Gold)
     $mail = new PHPMailer();
     $mail->isSMTP();
     $mail->Host = 'mail.sovereignnexarcapital.net';
@@ -138,72 +146,72 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $mail->Username = '';
     $mail->Password = '';
     $mail->From = '';
-    $mail->FromName = 'Sovereign Nexar Capital';
+    $mail->FromName = 'Globe Capital Assets';
     $mail->isHTML(true);
     $mail->addAddress($email);
-    $mail->Subject = "Welcome to Sovereign Nexar Capital - Account Ready";
+    $mail->Subject = "Welcome to Globe Capital Assets - Your Client Account Is Ready";
     $mail->Body = '
     <!DOCTYPE html>
     <html lang="en">
     <head>
       <meta charset="UTF-8">
-      <title>Welcome to Sovereign Nexar Capital</title>
+      <title>Welcome to Globe Capital Assets</title>
     </head>
-    <body style="margin:0;padding:24px 12px;background-color:#0e1014;font-family:Inter,Segoe UI,Arial,sans-serif;color:#f8fafc;">
+    <body style="margin:0;padding:24px 12px;background-color:#080808;font-family:Inter,Segoe UI,Arial,sans-serif;color:#f8f5ec;">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
         <tr>
           <td align="center">
-            <table role="presentation" width="100%" style="max-width:500px;background-color:#16191f;border:1px solid rgba(255,255,255,0.12);border-radius:20px;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,0.55);">
+            <table role="presentation" width="100%" style="max-width:500px;background-color:#110f0a;border:1px solid rgba(214,181,109,0.28);border-radius:20px;overflow:hidden;box-shadow:0 24px 55px rgba(0,0,0,0.65);">
               <tr>
-                <td style="padding:24px 28px 18px;border-bottom:1px solid rgba(255,255,255,0.08);background-color:#12151b;">
-                  <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#34d399;margin-bottom:6px;">
+                <td style="padding:24px 28px 18px;border-bottom:1px solid rgba(214,181,109,0.18);background-color:#080808;">
+                  <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#E9D49A;margin-bottom:6px;">
                     Account Registration Confirmed
                   </div>
-                  <div style="font-size:18px;font-weight:700;color:#ffffff;letter-spacing:-0.01em;">
-                    Sovereign Nexar Capital
+                  <div style="font-size:18px;font-weight:700;color:#fffaf0;letter-spacing:-0.01em;">
+                    Globe Capital Assets
                   </div>
                 </td>
               </tr>
 
               <tr>
                 <td style="padding:26px 28px;">
-                  <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#cbd5e1;">
-                    Hello <strong style="color:#ffffff;">' . $safeFname . '</strong>,
+                  <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#e9dfc8;">
+                    Hello <strong style="color:#fffaf0;">' . $safeFname . '</strong>,
                   </p>
-                  <p style="margin:0 0 20px;font-size:14px;line-height:1.65;color:#94a3b8;">
-                    Your client account has been created. You can now sign in to explore cryptocurrency investment tiers, allocate digital reserves, and monitor your profit settlements.
+                  <p style="margin:0 0 20px;font-size:14px;line-height:1.65;color:#b6ad99;">
+                    Welcome to <strong style="color:#E9D49A;">Globe Capital Assets</strong>. Your client account has been created and is ready for sign-in so you can review portfolio allocations, balances, and account activity.
                   </p>
 
-                  <div style="margin:0 0 22px;padding:16px 18px;background-color:#1d222b;border:1px solid rgba(147,197,253,0.28);border-radius:14px;">
-                    <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#93c5fd;margin-bottom:10px;">
+                  <div style="margin:0 0 22px;padding:16px 18px;background-color:#19160f;border:1px solid rgba(214,181,109,0.36);border-radius:14px;">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#E9D49A;margin-bottom:10px;">
                       Your Account Credentials
                     </div>
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
-                        <td style="padding:7px 0;font-size:13px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.06);">Account ID:</td>
-                        <td style="padding:7px 0;font-size:13px;font-weight:700;color:#ffffff;text-align:right;border-bottom:1px solid rgba(255,255,255,0.06);">' . $safeAccountId . '</td>
+                        <td style="padding:7px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Account ID:</td>
+                        <td style="padding:7px 0;font-size:13px;font-weight:700;color:#fffaf0;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safeAccountId . '</td>
                       </tr>
                       <tr>
-                        <td style="padding:7px 0;font-size:13px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.06);">Username:</td>
-                        <td style="padding:7px 0;font-size:13px;font-weight:600;color:#e2e8f0;text-align:right;border-bottom:1px solid rgba(255,255,255,0.06);">' . $safeUsername . '</td>
+                        <td style="padding:7px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Username:</td>
+                        <td style="padding:7px 0;font-size:13px;font-weight:600;color:#e9dfc8;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safeUsername . '</td>
                       </tr>
                       <tr>
-                        <td style="padding:7px 0;font-size:13px;color:#94a3b8;' . ($safeReferral ? 'border-bottom:1px solid rgba(255,255,255,0.06);' : '') . '">Password:</td>
-                        <td style="padding:7px 0;font-size:13px;font-weight:600;color:#e2e8f0;text-align:right;' . ($safeReferral ? 'border-bottom:1px solid rgba(255,255,255,0.06);' : '') . '">' . $safePassword . '</td>
+                        <td style="padding:7px 0;font-size:13px;color:#b6ad99;' . ($safeReferral ? 'border-bottom:1px solid rgba(214,181,109,0.12);' : '') . '">Password:</td>
+                        <td style="padding:7px 0;font-size:13px;font-weight:600;color:#e9dfc8;text-align:right;' . ($safeReferral ? 'border-bottom:1px solid rgba(214,181,109,0.12);' : '') . '">' . $safePassword . '</td>
                       </tr>
                       ' . $referralRowHtml . '
                     </table>
                   </div>
 
-                  <p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">
-                    Keep your login credentials private. Our client desk is available 24/7 if you need assistance getting started with your first crypto allocation.
+                  <p style="margin:0;font-size:12px;line-height:1.6;color:#968d7a;">
+                    Keep your login credentials confidential. If you need assistance with your account, reach out to the Globe Capital Assets client desk anytime.
                   </p>
                 </td>
               </tr>
 
               <tr>
-                <td style="padding:16px 28px;border-top:1px solid rgba(255,255,255,0.07);background-color:#12151b;text-align:center;font-size:11px;color:#64748b;">
-                  &copy; ' . $currentYear . ' Sovereign Nexar Capital. All Rights Reserved.
+                <td style="padding:16px 28px;border-top:1px solid rgba(214,181,109,0.16);background-color:#080808;text-align:center;font-size:11px;color:#968d7a;">
+                  &copy; ' . $currentYear . ' Globe Capital Assets. All Rights Reserved.
                 </td>
               </tr>
             </table>
@@ -212,9 +220,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       </table>
     </body>
     </html>';
-    $mail->send();
+    if (!$mail->send()) {
+      error_log('Welcome Mailer Error: ' . $mail->ErrorInfo);
+    }
 
-    // ✅ Send Styled HTML Notification to Admin
+    // Send Styled HTML Notification to Admin (Black & Gold)
     $admin = new PHPMailer();
     $admin->isSMTP();
     $admin->Host = 'mail.sovereignnexarcapital.net';
@@ -224,10 +234,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $admin->Username = '';
     $admin->Password = '';
     $admin->From = '';
-    $admin->FromName = 'Sovereign Nexar Capital';
+    $admin->FromName = 'Globe Capital Assets';
     $admin->isHTML(true);
     $admin->addAddress('sovereignnexarcapitalorganizat@gmail.com');
-    $admin->Subject = "New Client Registration - " . $safeAccountId;
+    $admin->Subject = "New Globe Capital Assets Client Registration - " . $safeAccountId;
     $admin->Body = '
     <!DOCTYPE html>
     <html lang="en">
@@ -235,17 +245,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       <meta charset="UTF-8">
       <title>New Account Registration</title>
     </head>
-    <body style="margin:0;padding:24px 12px;background-color:#0e1014;font-family:Inter,Segoe UI,Arial,sans-serif;color:#f8fafc;">
+    <body style="margin:0;padding:24px 12px;background-color:#080808;font-family:Inter,Segoe UI,Arial,sans-serif;color:#f8f5ec;">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
         <tr>
           <td align="center">
-            <table role="presentation" width="100%" style="max-width:500px;background-color:#16191f;border:1px solid rgba(255,255,255,0.12);border-radius:20px;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,0.55);">
+            <table role="presentation" width="100%" style="max-width:500px;background-color:#110f0a;border:1px solid rgba(214,181,109,0.28);border-radius:20px;overflow:hidden;box-shadow:0 24px 55px rgba(0,0,0,0.65);">
               <tr>
-                <td style="padding:22px 28px 16px;border-bottom:1px solid rgba(255,255,255,0.08);background-color:#12151b;">
-                  <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#93c5fd;margin-bottom:5px;">
+                <td style="padding:22px 28px 16px;border-bottom:1px solid rgba(214,181,109,0.18);background-color:#080808;">
+                  <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#E9D49A;margin-bottom:5px;">
                     Admin Desk Alert
                   </div>
-                  <div style="font-size:17px;font-weight:700;color:#ffffff;">
+                  <div style="font-size:17px;font-weight:700;color:#fffaf0;">
                     New Client Account Registered
                   </div>
                 </td>
@@ -253,44 +263,44 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
               <tr>
                 <td style="padding:24px 28px;">
-                  <p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#94a3b8;">
-                    A new investor profile has been registered on <strong style="color:#ffffff;">Sovereign Nexar Capital</strong>:
+                  <p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#b6ad99;">
+                    A new client profile has been registered on <strong style="color:#E9D49A;">Globe Capital Assets</strong>:
                   </p>
 
-                  <div style="margin:0 0 18px;padding:14px 18px;background-color:#1d222b;border:1px solid rgba(255,255,255,0.1);border-radius:14px;">
+                  <div style="margin:0 0 18px;padding:14px 18px;background-color:#19160f;border:1px solid rgba(214,181,109,0.32);border-radius:14px;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
-                        <td style="padding:6px 0;font-size:13px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.06);">Account ID:</td>
-                        <td style="padding:6px 0;font-size:13px;font-weight:700;color:#93c5fd;text-align:right;border-bottom:1px solid rgba(255,255,255,0.06);">' . $safeAccountId . '</td>
+                        <td style="padding:6px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Account ID:</td>
+                        <td style="padding:6px 0;font-size:13px;font-weight:700;color:#E9D49A;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safeAccountId . '</td>
                       </tr>
                       <tr>
-                        <td style="padding:6px 0;font-size:13px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.06);">Full Name:</td>
-                        <td style="padding:6px 0;font-size:13px;font-weight:600;color:#ffffff;text-align:right;border-bottom:1px solid rgba(255,255,255,0.06);">' . $safeFullname . '</td>
+                        <td style="padding:6px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Full Name:</td>
+                        <td style="padding:6px 0;font-size:13px;font-weight:600;color:#fffaf0;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safeFullname . '</td>
                       </tr>
                       <tr>
-                        <td style="padding:6px 0;font-size:13px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.06);">Email:</td>
-                        <td style="padding:6px 0;font-size:13px;color:#e2e8f0;text-align:right;border-bottom:1px solid rgba(255,255,255,0.06);">' . $safeEmail . '</td>
+                        <td style="padding:6px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Email:</td>
+                        <td style="padding:6px 0;font-size:13px;color:#e9dfc8;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safeEmail . '</td>
                       </tr>
                       <tr>
-                        <td style="padding:6px 0;font-size:13px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.06);">Phone:</td>
-                        <td style="padding:6px 0;font-size:13px;color:#e2e8f0;text-align:right;border-bottom:1px solid rgba(255,255,255,0.06);">' . $safePhone . '</td>
+                        <td style="padding:6px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Phone:</td>
+                        <td style="padding:6px 0;font-size:13px;color:#e9dfc8;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safePhone . '</td>
                       </tr>
                       <tr>
-                        <td style="padding:6px 0;font-size:13px;color:#94a3b8;">Referral:</td>
-                        <td style="padding:6px 0;font-size:13px;font-weight:600;color:#e2e8f0;text-align:right;">' . ($safeReferral ?: 'None') . '</td>
+                        <td style="padding:6px 0;font-size:13px;color:#b6ad99;">Referral:</td>
+                        <td style="padding:6px 0;font-size:13px;font-weight:600;color:#e9dfc8;text-align:right;">' . ($safeReferral ?: 'None') . '</td>
                       </tr>
                     </table>
                   </div>
 
-                  <p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">
-                    Log in to the admin panel to review uploaded verification details and manage this account.
+                  <p style="margin:0;font-size:12px;line-height:1.6;color:#968d7a;">
+                    Sign in to the admin desk to review the new client profile and uploaded verification document.
                   </p>
                 </td>
               </tr>
 
               <tr>
-                <td style="padding:14px 28px;border-top:1px solid rgba(255,255,255,0.07);background-color:#12151b;text-align:center;font-size:11px;color:#64748b;">
-                  Sovereign Nexar Capital Notification System
+                <td style="padding:14px 28px;border-top:1px solid rgba(214,181,109,0.16);background-color:#080808;text-align:center;font-size:11px;color:#968d7a;">
+                  Globe Capital Assets Notification System
                 </td>
               </tr>
             </table>
@@ -299,7 +309,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       </table>
     </body>
     </html>';
-    $admin->send();
+    if (!$admin->send()) {
+      error_log('Admin Registration Mailer Error: ' . $admin->ErrorInfo);
+    }
 
     header("Location: redirecting-register.php");
     exit;

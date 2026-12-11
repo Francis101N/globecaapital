@@ -9,374 +9,472 @@ if (!isset($_SESSION['account_user']) || empty($_SESSION['account_user'])) {
   exit;
 }
 
-$que = "select * from registration where username = '" . $_SESSION['account_user'] . "'";
-$res = mysqli_query($conn, $que);
-$row = mysqli_fetch_array($res);
+$username = $_SESSION['account_user'];
+$row = [
+  'passport' => ''
+];
 
+$stmt_user = $conn->prepare("SELECT * FROM registration WHERE username = ? LIMIT 1");
+if ($stmt_user) {
+  $stmt_user->bind_param("s", $username);
+  $stmt_user->execute();
+  $res_user = $stmt_user->get_result();
+  if ($res_user && $fetched = $res_user->fetch_assoc()) {
+    $row = $fetched;
+  }
+  $stmt_user->close();
+}
+
+$contactNameDisplay = htmlspecialchars((string)($contact_name ?? 'Client Concierge Desk'), ENT_QUOTES, 'UTF-8');
+$contactEmailDisplay = htmlspecialchars((string)($contact_email ?? 'support@globecapitalassets.com'), ENT_QUOTES, 'UTF-8');
+$safeUser = htmlspecialchars((string)$username, ENT_QUOTES, 'UTF-8');
+$safeFullname = htmlspecialchars((string)($_SESSION['fullname'] ?? $username), ENT_QUOTES, 'UTF-8');
+$passportSrc = !empty($row['passport'])
+  ? '../../account/' . htmlspecialchars((string)$row['passport'], ENT_QUOTES, 'UTF-8')
+  : '../assets/img/avatars/1.png';
 ?>
 <!DOCTYPE html>
-
-<!-- =========================================================
-* Sneat - Bootstrap 5 HTML Admin Template - Pro | v1.0.0
-==============================================================
-
-* Product Page: https://themeselection.com/products/sneat-bootstrap-html-admin-template/
-* Created by: ThemeSelection
-* License: You must have a valid license purchased in order to legally use the theme for your project.
-* Copyright ThemeSelection (https://themeselection.com)
-
-=========================================================
- -->
-<!-- beautify ignore:start -->
 <html
   lang="en"
   class="light-style layout-menu-fixed"
   dir="ltr"
   data-theme="theme-default"
   data-assets-path="../assets/"
-  data-template="vertical-menu-template-free"
->
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"
-    />
+  data-template="vertical-menu-template-free">
 
-    <title>Customer Care | Sovereign Nexar Capital</title>
+<head>
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
-    <meta name="description" content="" />
+  <title>Customer Care | Globe Capital Assets</title>
 
-    <!-- Favicon -->
-   <link rel="icon" type="image/x-icon" href="./img/trust-icon.png" />
+  <meta name="description" content="Globe Capital Assets Client Support & Concierge" />
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../assets/img/new-logo.png" />
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
-      rel="stylesheet"
-    />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
 
-    <!-- Icons. Uncomment required icon fonts -->
-    <link rel="stylesheet" href="../assets/vendor/fonts/boxicons.css" />
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
+    rel="stylesheet" />
 
-    <!-- Core CSS -->
-    <link rel="stylesheet" href="../assets/vendor/css/core.css" class="template-customizer-core-css" />
-    <link rel="stylesheet" href="../assets/vendor/css/theme-default.css" class="template-customizer-theme-css" />
-    <link rel="stylesheet" href="../assets/css/demo.css" />
+  <!-- Icons -->
+  <link rel="stylesheet" href="../assets/vendor/fonts/boxicons.css" />
 
-    <!-- Vendors CSS -->
-    <link rel="stylesheet" href="../assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
-    <!-- Load Font Awesome (must be in <head> or before </body>) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-KN+W/6o0C0J9mPIu8nZgA8ajEV0g+UcfmD9u9qJTTmYy4lY0muQX9vSleR4Zy1zLznjNQ3j+eB+Z9e1A7JQHgA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- Core CSS -->
+  <link rel="stylesheet" href="../assets/vendor/css/core.css" class="template-customizer-core-css" />
+  <link rel="stylesheet" href="../assets/vendor/css/theme-default.css" class="template-customizer-theme-css" />
+  <link rel="stylesheet" href="../assets/css/demo.css" />
 
+  <!-- Vendors CSS -->
+  <link rel="stylesheet" href="../assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-    <!-- Page CSS -->
+  <!-- Helpers -->
+  <script src="../assets/vendor/js/helpers.js"></script>
+  <script src="../assets/js/config.js"></script>
 
-    <!-- Helpers -->
-    <script src="../assets/vendor/js/helpers.js"></script>
+  <style>
+    /* =========================================================
+       GLOBE CAPITAL ASSETS CUSTOMER CARE (BLACK + GOLD GLASS)
+       ========================================================= */
+    html,
+    body,
+    .layout-wrapper,
+    .layout-container,
+    .content-wrapper {
+      background-color: #080808 !important;
+      color: #f8f5ec !important;
+      font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
-    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
-    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
-    <script src="../assets/js/config.js"></script>
-
-    <style>
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f8f9fa;
+      background-image:
+        radial-gradient(ellipse at 14% 10%, rgba(214, 181, 109, 0.14) 0%, transparent 42%),
+        radial-gradient(ellipse at 88% 85%, rgba(168, 135, 62, 0.09) 0%, transparent 40%),
+        linear-gradient(145deg, rgba(8, 8, 8, 0.98), rgba(17, 15, 10, 0.98)) !important;
     }
+
+    .bg-menu-theme {
+      background: linear-gradient(180deg, rgba(16, 14, 10, 0.96), rgba(8, 8, 8, 0.99)) !important;
+      color: #e9dfc8 !important;
+      border-right: 1px solid rgba(214, 181, 109, 0.18) !important;
+    }
+
+    .bg-menu-theme .menu-link,
+    .bg-menu-theme .menu-header-text {
+      color: #b6ad99 !important;
+    }
+
+    .bg-menu-theme .menu-item.active>.menu-link {
+      color: #E9D49A !important;
+      background: linear-gradient(90deg, rgba(214, 181, 109, 0.18), rgba(214, 181, 109, 0.03)) !important;
+      border-right: 3px solid #D6B56D;
+    }
+
+    .bg-menu-theme .menu-link:hover {
+      color: #fffaf0 !important;
+      background: rgba(214, 181, 109, 0.08) !important;
+    }
+
+    .bg-navbar-theme {
+      background: linear-gradient(145deg, rgba(25, 22, 15, 0.88), rgba(12, 12, 11, 0.92)) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(214, 181, 109, 0.22) !important;
+      color: #fffaf0 !important;
+    }
+
+    .bg-navbar-theme .form-control,
+    .bg-navbar-theme .bx-search {
+      color: #e9dfc8 !important;
+    }
+
+    .bg-navbar-theme .form-control::placeholder {
+      color: #968d7a;
+    }
+
+    .dropdown-menu {
+      background-color: #14120c !important;
+      border: 1px solid rgba(214, 181, 109, 0.28) !important;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    .dropdown-item {
+      color: #e9dfc8 !important;
+    }
+
+    .dropdown-item:hover {
+      background-color: rgba(214, 181, 109, 0.12) !important;
+      color: #fffaf0 !important;
+    }
+
+    .text-gold {
+      color: #E9D49A !important;
+    }
+
+    .text-muted-gold {
+      color: #b6ad99 !important;
+    }
+
     .card {
-      border-radius: 1rem;
-      box-shadow: 0 0 20px rgba(0,0,0,0.05);
+      position: relative;
+      background: linear-gradient(145deg, rgba(25, 22, 15, 0.88), rgba(12, 12, 11, 0.92)) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(214, 181, 109, 0.25) !important;
+      border-radius: 22px !important;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 232, 180, 0.08) !important;
+      color: #f8f5ec !important;
+      overflow: hidden;
     }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 14%;
+      width: 72%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(233, 212, 154, 0.75), transparent);
+      pointer-events: none;
+    }
+
     .profile-img {
       width: 120px;
       height: 120px;
       object-fit: cover;
       border-radius: 50%;
-      border: 4px solid #e9ecef;
+      border: 3px solid rgba(233, 212, 154, 0.65);
+      box-shadow: 0 0 24px rgba(214, 181, 109, 0.18);
     }
-.message-button {
-  background-color: #128C7E; /* WhatsApp green */
-  color: #fff;
-  font-weight: 600;
-  border: none;
-  text-decoration: none;
-  padding: 12px 25px;
-  transition: all 0.3s ease;
-}
 
-.message-button:hover {
-  background-color: #0d6e63; /* darker green on hover */
-  color: #fff;
-  box-shadow: 0 4px 10px rgba(18, 140, 126, 0.4);
-  transform: translateY(-2px);
-}
+    .message-button {
+      background: linear-gradient(135deg, #169c8c, #0f766a);
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(233, 212, 154, 0.35);
+      text-decoration: none;
+      padding: 12px 26px;
+      transition: all 0.25s ease;
+    }
+
+    .message-button:hover {
+      background: linear-gradient(135deg, #1bb09e, #128C7E);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(18, 140, 126, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .bg-footer-theme {
+      background: transparent !important;
+      color: #968d7a !important;
+    }
   </style>
-  </head>
-  
-  <body>
-   <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar">
-      <div class="layout-container">
-        <!-- Menu -->
+</head>
 
-        <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-          <div class="app-brand demo">
-            <a href="index.html" class="app-brand-link">
-              <span class="app-brand-logo demo">
-                <img src="./img/logo (3).png" alt="" width="120px">
-              </span>
-            </a>
-
-            <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
-              <i class="bx bx-chevron-left bx-sm align-middle"></i>
-            </a>
-          </div>
-
-          <div class="menu-inner-shadow"></div>
-
-                   <ul class="menu-inner py-1">
-            <!-- Dashboard -->
-            <li class="menu-item mt-2">
-              <a href="https://sovereignnexarcapital.net/" class="menu-link">
-                 <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                  <div data-i18n="Homepage">Home Page</div>
-              </a>
-            </li>
-            <li class="menu-item ">
-              <a href="index" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-grid-alt"></i>
-                <div data-i18n="Analytics">Dashboard</div>
-              </a>
-            </li>
-
-            <li class="menu-header small text-uppercase">
-              <span class="menu-header-text">ACCOUNT</span>
-            </li>
-
-            <li class="menu-item">
-              <a href="deposit" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-wallet"></i>
-                 <div data-i18n="#">Deposit</div>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a href="deposit-list" class="menu-link">
-               <i class="menu-icon tf-icons bx bx-list-check"></i>
-              <div data-i18n="#">Deposit List</div>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a href="withdraw" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-export"></i>
-                 <div data-i18n="#">Withdraw</div>
-              </a>
-            </li>
-
-             <!-- HISTORIES -->
-            <li class="menu-header small text-uppercase"><span class="menu-header-text">HISTORIES</span></li>
-          
-            <li class="menu-item">
-              <a href="transactions_history" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-list-check"></i>
-                <div data-i18n="Basic">Transactions History</div>
-              </a>
-            </li>
-            
-            <!-- information -->
-            <li class="menu-header small text-uppercase"><span class="menu-header-text">INFORMATION</span></li>
-          
-           <li class="menu-item">
-              <a href="referrals" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-id-card"></i>
-                <div data-i18n="Basic">Referrals</div>
-              </a>
-            </li>
-
-            <!-- Misc -->
-            <li class="menu-header small text-uppercase"><span class="menu-header-text">Misc</span></li>
-            <li class="menu-item active">
-              <a
-                href="customer-care"
-                target="#"
-                class="menu-link"
-              >
-                <i class="menu-icon tf-icons bx bx-support"></i>
-                <div data-i18n="Support">Customer Care</div>
-              </a>
-            </li>
-          </ul>
-        </aside>
-        <!-- / Menu -->
-
-        <!-- Layout container -->
-        <div class="layout-page">
-          <!-- Navbar -->
-
-          <nav
-            class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
-            id="layout-navbar"
-          >
-            <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
-              <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
-                <i class="bx bx-menu bx-sm"></i>
-              </a>
-            </div>
-
-            <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
-              <!-- Search -->
-              <div class="navbar-nav align-items-center">
-                <div class="nav-item d-flex align-items-center">
-                  <i class="bx bx-search fs-4 lh-0"></i>
-                  <input
-                    type="text"
-                    class="form-control border-0 shadow-none"
-                    placeholder="Search..."
-                    aria-label="Search..."
-                  />
-                </div>
-              </div>
-              <!-- /Search -->
-
-              <ul class="navbar-nav flex-row align-items-center ms-auto">
-                <!-- Place this tag where you want the button to render. -->
-                
-                <!-- User -->
-                <li class="nav-item navbar-dropdown dropdown-user dropdown">
-                  <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-                    <div class="avatar avatar-online">
-                      <img src="../../account/<?php echo ($row['passport']); ?>" alt class="rounded-circle" />
-                    </div>
-                  </a>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li>
-                      <a class="dropdown-item" href="#">
-                        <div class="d-flex">
-                          <div class="flex-shrink-0 me-3">
-                            <div class="avatar avatar-online">
-                             <img src="../../account/<?php echo ($row['passport']); ?>" alt class="rounded-circle" />
-                            </div>
-                          </div>
-                          <div class="flex-grow-1">
-                            <span class="fw-semibold d-block"><?php echo $_SESSION['fullname']; ?></span>
-                            <small class="text-muted"><?php echo $_SESSION['account_user']; ?></small>
-                          </div>
-                        </div>
-                      </a>
-                    </li>
-                    <li>
-                      <div class="dropdown-divider"></div>
-                    </li>
-                    <li>
-                      <a class="dropdown-item" href="account-profile">
-                        <i class="bx bx-user me-2"></i>
-                        <span class="align-middle">My Profile</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a class="dropdown-item" href="update_password">
-                        <i class="menu-icon tf-icons bx bx-lock"></i>
-                        <span class="align-middle">Change Password</span>
-                      </a>
-                    </li>
-                    <li>
-                      <div class="dropdown-divider"></div>
-                    </li>
-                    <li>
-                      <a class="dropdown-item" href="logout">
-                        <i class="bx bx-power-off me-2"></i>
-                        <span class="align-middle">Log Out</span>
-                      </a>
-                    </li>
-                  </ul>
-                </li>
-                <!--/ User -->
-              </ul>
-            </div>
-          </nav>
-
-
-          <br>
-
-          <h4 class="fw-bold py-3 mb-4 p-4"><span class="text-muted fw-light">Customer Service /</span> <small>Available to Help</small></h4>
-       <div class="container py-2">
-    <div class="text-center mb-4">
-      <h2 class="fw-bold" style="color:#2e95c4;">Support Representative </h2>
-      <p class="text-muted">We're here to help. Reach out to our customer care representative below.</p>
-    </div>
-
-    <div class="row justify-content-center">
-      <div class="col-md-8 col-lg-6">
-        <div class="card p-4 text-center">
-          <img src="../assets/img/avatars/1.png" alt="Customer Care" class="profile-img mx-auto mb-3">
-          <h4 class="mb-1"><?php echo $contact_name; ?></h4>
-          <p class="text-muted mb-2">Customer Support Representative</p>
-
-          <div class="mb-3">
-            <p class="mb-1"><strong>Phone:</strong> <a href="tel:+84588382181" class="text-decoration-none text-dark"> +84 58 838 2181</a></p>
-            <p class="mb-1"><strong>Email:</strong> <a href="mailto:<?php echo $contact_email; ?>" class="text-decoration-none text-dark"><?php echo $contact_email; ?></a></p>
-            <p class="mb-1"><strong>Status:</strong> <span>Active <i class="bi bi-circle-fill text-success" style="font-size: 0.7rem;"></i></span></p>
-          </div>
-          <a href="https://wa.me/84588382181" 
-          class="btn message-button btn-lg rounded-pill" 
-           target="_blank">
-          💬 Message Us
+<body>
+  <!-- Layout wrapper -->
+  <div class="layout-wrapper layout-content-navbar">
+    <div class="layout-container">
+      <!-- Menu -->
+      <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+        <div class="app-brand demo">
+          <a href="../" class="app-brand-link">
+            <span class="app-brand-logo demo">
+              <img src="../assets/img/new-logo.png" alt="Globe Capital Assets Logo" width="132">
+            </span>
           </a>
 
-
+          <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+            <i class="bx bx-chevron-left bx-sm align-middle"></i>
+          </a>
         </div>
-      </div>
-    </div>
-  </div>
-  <br>
-           <footer class="content-footer footer bg-footer-theme">
-          <div class="container-xxl py-2 d-flex justify-content-center text-center">
-      <div>
-      &copy;
-      <script>
-        document.write(new Date().getFullYear());
-      </script>
-      , <strong>Sovereign Nexar Capital Saving.</strong>
-    </div>
-  </div><br>
-</footer>
-            <!-- / Footer -->
 
-            <div class="content-backdrop fade"></div>
+        <div class="menu-inner-shadow"></div>
+
+        <ul class="menu-inner py-1">
+          <!-- Dashboard -->
+          <li class="menu-item mt-2">
+            <a href="../" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-home-circle"></i>
+              <div data-i18n="Homepage">Home Page</div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="index" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-grid-alt"></i>
+              <div data-i18n="Analytics">Dashboard</div>
+            </a>
+          </li>
+
+          <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">ACCOUNT</span>
+          </li>
+
+          <li class="menu-item">
+            <a href="deposit" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-wallet"></i>
+              <div data-i18n="#">Deposit</div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="deposit-list" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-list-check"></i>
+              <div data-i18n="#">Deposit List</div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="withdraw" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-export"></i>
+              <div data-i18n="#">Withdraw</div>
+            </a>
+          </li>
+
+          <!-- HISTORIES -->
+          <li class="menu-header small text-uppercase"><span class="menu-header-text">HISTORIES</span></li>
+
+          <li class="menu-item">
+            <a href="transactions_history" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-list-check"></i>
+              <div data-i18n="Basic">Transactions History</div>
+            </a>
+          </li>
+
+          <!-- INFORMATION -->
+          <li class="menu-header small text-uppercase"><span class="menu-header-text">INFORMATION</span></li>
+
+          <li class="menu-item">
+            <a href="referrals" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-id-card"></i>
+              <div data-i18n="Basic">Referrals</div>
+            </a>
+          </li>
+
+          <!-- Misc -->
+          <li class="menu-header small text-uppercase"><span class="menu-header-text">Misc</span></li>
+          <li class="menu-item active">
+            <a href="customer-care" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-support"></i>
+              <div data-i18n="Support">Customer Care</div>
+            </a>
+          </li>
+        </ul>
+      </aside>
+      <!-- / Menu -->
+
+      <!-- Layout container -->
+      <div class="layout-page">
+        <!-- Navbar -->
+        <nav
+          class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
+          id="layout-navbar">
+          <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+            <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+              <i class="bx bx-menu bx-sm"></i>
+            </a>
           </div>
-          <!-- Content wrapper -->
+
+          <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+            <!-- Search -->
+            <div class="navbar-nav align-items-center">
+              <div class="nav-item d-flex align-items-center">
+                <i class="bx bx-search fs-4 lh-0"></i>
+                <input
+                  type="text"
+                  class="form-control border-0 shadow-none"
+                  placeholder="Search..."
+                  aria-label="Search..." />
+              </div>
+            </div>
+            <!-- /Search -->
+
+            <ul class="navbar-nav flex-row align-items-center ms-auto">
+              <!-- User -->
+              <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                  <div class="avatar avatar-online">
+                    <img src="<?php echo $passportSrc; ?>" alt="Profile" class="rounded-circle" />
+                  </div>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <a class="dropdown-item" href="account-profile">
+                      <div class="d-flex">
+                        <div class="flex-shrink-0 me-3">
+                          <div class="avatar avatar-online">
+                            <img src="<?php echo $passportSrc; ?>" alt="Profile" class="rounded-circle" />
+                          </div>
+                        </div>
+                        <div class="flex-grow-1">
+                          <span class="fw-semibold d-block"><?php echo $safeFullname; ?></span>
+                          <small class="text-muted-gold"><?php echo $safeUser; ?></small>
+                        </div>
+                      </div>
+                    </a>
+                  </li>
+                  <li>
+                    <div class="dropdown-divider"></div>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="account-profile">
+                      <i class="bx bx-user me-2"></i>
+                      <span class="align-middle">My Profile</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="update_password">
+                      <i class="menu-icon tf-icons bx bx-lock"></i>
+                      <span class="align-middle">Change Password</span>
+                    </a>
+                  </li>
+                  <li>
+                    <div class="dropdown-divider"></div>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="logout">
+                      <i class="bx bx-power-off me-2"></i>
+                      <span class="align-middle">Log Out</span>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+              <!-- / User -->
+            </ul>
+          </div>
+        </nav>
+        <!-- / Navbar -->
+
+        <!-- Content wrapper -->
+        <div class="content-wrapper">
+          <h4 class="fw-bold py-3 mb-4 px-4 pt-4">
+            <span class="text-muted-gold fw-light">Customer Service /</span>
+            <small class="text-gold">Available to Help</small>
+          </h4>
+
+          <div class="container py-2">
+            <div class="text-center mb-4">
+              <h2 class="fw-bold text-gold">Support Representative</h2>
+              <p class="text-muted-gold">We're here to help. Reach out to our customer care representative below.</p>
+            </div>
+
+            <div class="row justify-content-center">
+              <div class="col-md-8 col-lg-6">
+                <div class="card p-4 p-md-5 text-center">
+                  <img src="../assets/img/avatars/1.png" alt="Customer Care" class="profile-img mx-auto mb-3">
+                  <h4 class="mb-1 text-white fw-bold"><?php echo $contactNameDisplay; ?></h4>
+                  <p class="text-gold mb-3">Customer Support Representative</p>
+
+                  <div class="mb-4">
+                    <p class="mb-2 text-muted-gold">
+                      <strong class="text-gold">Phone:</strong>
+                      <a href="tel:+84588382181" class="text-decoration-none text-white">+84 58 838 2181</a>
+                    </p>
+                    <p class="mb-2 text-muted-gold">
+                      <strong class="text-gold">Email:</strong>
+                      <a href="mailto:<?php echo $contactEmailDisplay; ?>" class="text-decoration-none text-white"><?php echo $contactEmailDisplay; ?></a>
+                    </p>
+                    <p class="mb-0 text-muted-gold">
+                      <strong class="text-gold">Status:</strong>
+                      <span class="text-white">Active <i class="bi bi-circle-fill text-success ms-1" style="font-size: 0.7rem;"></i></span>
+                    </p>
+                  </div>
+
+                  <a href="https://wa.me/84588382181"
+                    class="btn message-button btn-lg rounded-pill"
+                    target="_blank" rel="noopener noreferrer">
+                    💬 Message Us
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="content-footer footer bg-footer-theme mt-4">
+            <div class="container-xxl py-3 d-flex justify-content-center text-center">
+              <div>
+                &copy;
+                <script>
+                  document.write(new Date().getFullYear());
+                </script>
+                , <strong class="text-gold">Globe Capital Assets.</strong> All Rights Reserved.
+              </div>
+            </div>
+          </footer>
+
+          <div class="content-backdrop fade"></div>
         </div>
-        <!-- / Layout page -->
+        <!-- Content wrapper -->
       </div>
-
-      <!-- Overlay -->
-      <div class="layout-overlay layout-menu-toggle"></div>
+      <!-- / Layout page -->
     </div>
-    <!-- / Layout wrapper -->
 
-    <!-- Core JS -->
-    <!-- build:js assets/vendor/js/core.js -->
-    <script src="../assets/vendor/libs/jquery/jquery.js"></script>
-    <script src="../assets/vendor/libs/popper/popper.js"></script>
-    <script src="../assets/vendor/js/bootstrap.js"></script>
-    <script src="../assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <!-- Overlay -->
+    <div class="layout-overlay layout-menu-toggle"></div>
+  </div>
+  <!-- / Layout wrapper -->
 
-    <script src="../assets/vendor/js/menu.js"></script>
-    <!-- endbuild -->
+  <!-- Core JS -->
+  <script src="../assets/vendor/libs/jquery/jquery.js"></script>
+  <script src="../assets/vendor/libs/popper/popper.js"></script>
+  <script src="../assets/vendor/js/bootstrap.js"></script>
+  <script src="../assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+  <script src="../assets/vendor/js/menu.js"></script>
 
-    <!-- Vendors JS -->
+  <!-- Main JS -->
+  <script src="../assets/js/main.js"></script>
 
-    <!-- Main JS -->
-    <script src="../assets/js/main.js"></script>
+  <!-- Page JS -->
+  <script src="../assets/js/pages-account-settings-account.js"></script>
 
-    <!-- Page JS -->
-    <script src="../assets/js/pages-account-settings-account.js"></script>
+  <script async defer src="https://buttons.github.io/buttons.js"></script>
+</body>
 
-    <!-- Place this tag in your head or just before your close body tag. -->
-    <script async defer src="https://buttons.github.io/buttons.js"></script>
-  </body>
 </html>

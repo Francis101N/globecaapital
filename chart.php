@@ -17,8 +17,9 @@
                 extend: {
                     colors: {
                         gold: '#D6B56D',
+                        goldlight: '#E9D49A',
                         dark: '#080808',
-                        charcoal: '#111111'
+                        charcoal: '#12100b'
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -48,6 +49,42 @@
         }
 
         /* =========================
+           GOLD ACCENTS & BUTTONS
+        ========================== */
+
+        .gold-text {
+            background: linear-gradient(135deg, #F5E6B8 0%, #E9D49A 48%, #C9A456 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gold-button {
+            background: linear-gradient(135deg, #E9D49A 0%, #D6B56D 55%, #A8873E 100%);
+            color: #090806;
+            border: 1px solid rgba(233, 212, 154, 0.72);
+            transition: transform .25s ease, filter .25s ease, box-shadow .25s ease;
+        }
+
+        .gold-button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+            box-shadow: 0 12px 28px rgba(214, 181, 109, 0.28);
+        }
+
+        .outline-button {
+            background: rgba(255, 255, 255, .03);
+            color: #E9D49A;
+            border: 1px solid rgba(214, 181, 109, 0.42);
+            transition: transform .25s ease, background .25s ease, border-color .25s ease;
+        }
+
+        .outline-button:hover {
+            transform: translateY(-2px);
+            background: rgba(214, 181, 109, 0.12);
+            border-color: rgba(233, 212, 154, 0.75);
+        }
+
+        /* =========================
            PAGE BANNER
         ========================== */
 
@@ -55,9 +92,9 @@
             position: relative;
             background:
                 linear-gradient(90deg,
-                    rgba(0, 0, 0, .97),
-                    rgba(0, 0, 0, .83),
-                    rgba(0, 0, 0, .65)),
+                    rgba(8, 8, 8, .97),
+                    rgba(18, 16, 11, .84),
+                    rgba(8, 8, 8, .68)),
                 url('https://images.unsplash.com/photo-1640340434855-6084b1f4901d?auto=format&fit=crop&w=2000&q=85') center/cover;
         }
 
@@ -72,19 +109,19 @@
             align-items: center;
             gap: 10px;
             padding: 10px 18px;
-            border: 1px solid rgba(255, 255, 255, .13);
+            border: 1px solid rgba(214, 181, 109, .24);
             border-radius: 50px;
-            background: rgba(255, 255, 255, .045);
-            color: #aaa;
+            background: rgba(18, 16, 11, .75);
+            color: #b6ad99;
             font-size: 12px;
         }
 
         .breadcrumb-pill a {
-            color: #D6B56D;
+            color: #E9D49A;
         }
 
         /* =========================
-           MARKET SECTION
+           MARKET SECTION & COINLIB WIDGET
         ========================== */
 
         .market-section {
@@ -92,15 +129,17 @@
         }
 
         .market-card {
-            background: rgba(255, 255, 255, .035);
-            border: 1px solid rgba(255, 255, 255, .09);
+            background: linear-gradient(145deg, rgba(25, 22, 15, 0.90), rgba(12, 12, 11, 0.95));
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(214, 181, 109, .22);
             border-radius: 24px;
             overflow: hidden;
             transition: border-color .3s ease, transform .3s ease;
         }
 
         .market-card:hover {
-            border-color: rgba(214, 181, 109, .3);
+            border-color: rgba(214, 181, 109, .42);
         }
 
         .market-card-header {
@@ -109,7 +148,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 15px;
-            border-bottom: 1px solid rgba(255, 255, 255, .08);
+            border-bottom: 1px solid rgba(214, 181, 109, .14);
         }
 
         .market-card-header h2 {
@@ -122,7 +161,7 @@
             align-items: center;
             gap: 8px;
             font-size: 10px;
-            color: #D6B56D;
+            color: #E9D49A;
             text-transform: uppercase;
             letter-spacing: 1px;
             white-space: nowrap;
@@ -151,15 +190,105 @@
             }
         }
 
+        .gca-crypto-widget-wrap {
+            position: relative;
+            width: 100%;
+            background: linear-gradient(145deg, rgba(25, 22, 15, 0.92), rgba(12, 12, 11, 0.96));
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(214, 181, 109, 0.28);
+            border-radius: 20px;
+            padding: 16px;
+            box-sizing: border-box;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 232, 180, 0.10);
+            overflow: hidden;
+        }
+
+        .gca-crypto-widget-wrap::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 15%;
+            width: 70%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(233, 212, 154, 0.75), transparent);
+            pointer-events: none;
+        }
+
+        .gca-crypto-widget-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 0 4px;
+        }
+
+        .gca-crypto-widget-kicker {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #D6B56D;
+        }
+
+        .gca-crypto-widget-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #E9D49A;
+        }
+
+        .gca-crypto-widget-frame {
+            height: 449px;
+            background-color: #080808;
+            overflow: hidden;
+            box-sizing: border-box;
+            border: 1px solid rgba(214, 181, 109, 0.24);
+            border-radius: 14px;
+            text-align: right;
+            line-height: 14px;
+            font-size: 12px;
+            font-feature-settings: normal;
+            text-size-adjust: 100%;
+            box-shadow: inset 0 -20px 0 0 #080808;
+            padding: 0px;
+            margin: 0px;
+            width: 100%;
+        }
+
+        .gca-crypto-widget-footer {
+            color: #968d7a;
+            line-height: 14px;
+            font-weight: 400;
+            font-size: 11px;
+            box-sizing: border-box;
+            padding: 3px 8px;
+            width: 100%;
+            font-family: Verdana, Tahoma, Arial, sans-serif;
+            background-color: #080808;
+        }
+
+        .gca-crypto-widget-footer a {
+            font-weight: 600;
+            color: #E9D49A;
+            text-decoration: none;
+            font-size: 11px;
+        }
+
+        .gca-crypto-widget-footer a:hover {
+            color: #fffaf0;
+        }
+
         /* =========================
            TICKER TAPE
         ========================== */
 
         .ticker-wrapper {
             padding: 15px 0;
-            background: rgba(255, 255, 255, .025);
-            border-top: 1px solid rgba(255, 255, 255, .06);
-            border-bottom: 1px solid rgba(255, 255, 255, .06);
+            background: rgba(18, 16, 11, .75);
+            border-top: 1px solid rgba(214, 181, 109, .14);
+            border-bottom: 1px solid rgba(214, 181, 109, .14);
             overflow: hidden;
         }
 
@@ -181,7 +310,7 @@
             gap: 14px;
             align-items: end;
             padding: 24px 26px;
-            border-bottom: 1px solid rgba(255, 255, 255, .08);
+            border-bottom: 1px solid rgba(214, 181, 109, .14);
         }
 
         .control-group {
@@ -194,16 +323,16 @@
 
         .control-group label {
             font-size: 11px;
-            color: #999;
+            color: #b6ad99;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
 
         .chart-select {
             width: 100%;
-            background: #151515;
-            color: #f5f5f5;
-            border: 1px solid rgba(255, 255, 255, .13);
+            background: #12100b;
+            color: #f8f5ec;
+            border: 1px solid rgba(214, 181, 109, .24);
             padding: 13px 15px;
             border-radius: 12px;
             outline: none;
@@ -211,12 +340,12 @@
         }
 
         .chart-select:focus {
-            border-color: #D6B56D;
+            border-color: #E9D49A;
         }
 
         .chart-select option {
-            background: #151515;
-            color: white;
+            background: #12100b;
+            color: #f8f5ec;
         }
 
         .chart-container {
@@ -248,14 +377,14 @@
         .info-card {
             padding: 28px;
             border-radius: 22px;
-            background: rgba(255, 255, 255, .035);
-            border: 1px solid rgba(255, 255, 255, .08);
+            background: linear-gradient(145deg, rgba(25, 22, 15, 0.85), rgba(12, 12, 11, 0.92));
+            border: 1px solid rgba(214, 181, 109, .18);
             transition: all .3s ease;
         }
 
         .info-card:hover {
             transform: translateY(-5px);
-            border-color: rgba(214, 181, 109, .35);
+            border-color: rgba(214, 181, 109, .45);
         }
 
         .info-number {
@@ -265,8 +394,9 @@
             align-items: center;
             justify-content: center;
             border-radius: 14px;
-            background: rgba(214, 181, 109, .1);
-            color: #D6B56D;
+            background: rgba(214, 181, 109, .12);
+            border: 1px solid rgba(214, 181, 109, .26);
+            color: #E9D49A;
             font-size: 19px;
         }
 
@@ -276,9 +406,9 @@
 
         .market-cta {
             background:
-                radial-gradient(circle at top right, rgba(214, 181, 109, .11), transparent 40%),
-                rgba(255, 255, 255, .035);
-            border: 1px solid rgba(214, 181, 109, .2);
+                radial-gradient(circle at top right, rgba(214, 181, 109, .16), transparent 45%),
+                linear-gradient(145deg, rgba(25, 22, 15, 0.92), rgba(12, 12, 11, 0.96));
+            border: 1px solid rgba(214, 181, 109, .28);
         }
 
         /* =========================
@@ -319,12 +449,12 @@
         ========================== */
 
         .footer-link {
-            color: #777;
+            color: #968d7a;
             transition: color .3s ease;
         }
 
         .footer-link:hover {
-            color: #D6B56D;
+            color: #E9D49A;
         }
 
         /* =========================
@@ -422,7 +552,7 @@
 
                     <div class="breadcrumb-pill">
 
-                        <a href="index.html">
+                        <a href="index.php">
                             Home
                         </a>
 
@@ -441,7 +571,7 @@
 
                     <div class="gold-line"></div>
 
-                    <span class="text-gold uppercase tracking-[.3em] text-xs font-semibold">
+                    <span class="text-goldlight uppercase tracking-[.3em] text-xs font-semibold">
                         Global Digital Asset Markets
                     </span>
 
@@ -450,7 +580,7 @@
 
                 <h1 class="font-display text-5xl md:text-7xl leading-tight mb-7">
 
-                    Live Market Rates &
+                    Live Market Rates &amp;
 
                     <span class="gold-text">
                         Asset Overview.
@@ -461,9 +591,9 @@
 
                 <p class="text-gray-300 text-base md:text-lg leading-8 max-w-2xl mb-9">
 
-                    Explore cryptocurrency market movements, price trends and
-                    digital asset performance through interactive market charts
-                    and independent market data.
+                    Track live cryptocurrency rates and market movements with
+                    <strong class="text-goldlight">Globe Capital Assets</strong>—where
+                    every investment provides profits tailored to what you choose.
 
                 </p>
 
@@ -495,12 +625,49 @@
     </section>
 
 
+    <!-- =====================================
+         CRYPTO PRICE WIDGET (COINLIB)
+    ====================================== -->
+
+    <section class="pt-12 pb-6 px-4 md:px-6">
+
+        <div class="max-w-7xl mx-auto reveal">
+
+            <div class="gca-crypto-widget-wrap">
+                <div class="gca-crypto-widget-header">
+                    <span class="gca-crypto-widget-kicker">Market Feed</span>
+                    <span class="gca-crypto-widget-title">Globe Capital Assets &bull; Live Crypto Prices</span>
+                </div>
+
+                <div class="gca-crypto-widget-frame">
+                    <div style="height:429px; padding:0px; margin:0px; width:100%;">
+                        <iframe
+                            src="https://widget.coinlib.io/widget?type=full_v2&theme=dark&cnt=10&pref_coin_id=1505&graph=yes"
+                            width="100%"
+                            height="425px"
+                            scrolling="auto"
+                            marginwidth="0"
+                            marginheight="0"
+                            frameborder="0"
+                            border="0"
+                            style="border:0;margin:0;padding:0;display:block;"></iframe>
+                    </div>
+                    <div class="gca-crypto-widget-footer">
+                        <a href="https://coinlib.io" target="_blank" rel="nofollow">Coinlib</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
 
     <!-- =====================================
          LIVE MARKET TICKER
     ====================================== -->
 
-    <section class="ticker-wrapper">
+    <section class="ticker-wrapper mt-6">
 
         <div class="max-w-7xl mx-auto px-3">
 
@@ -572,7 +739,7 @@
 
                 <div>
 
-                    <span class="text-gold uppercase tracking-[.25em] text-xs">
+                    <span class="text-goldlight uppercase tracking-[.25em] text-xs font-semibold">
                         Market Intelligence
                     </span>
 
@@ -586,7 +753,7 @@
 
                     </h2>
 
-                    <p class="text-gray-500 text-sm leading-7 mt-4 max-w-xl">
+                    <p class="text-[#b6ad99] text-sm leading-7 mt-4 max-w-xl">
 
                         Analyse price movements, explore different digital assets
                         and view market trends across multiple time intervals.
@@ -621,7 +788,7 @@
                             Cryptocurrency Price Chart
                         </h2>
 
-                        <p class="text-gray-500 text-xs mt-2">
+                        <p class="text-[#b6ad99] text-xs mt-2">
                             Select an asset and timeframe to explore its chart.
                         </p>
 
@@ -755,9 +922,9 @@
 
 
                 <!-- CHART FOOTER -->
-                <div class="px-6 py-5 border-t border-white/10 flex flex-col md:flex-row justify-between gap-3">
+                <div class="px-6 py-5 border-t border-gold/15 flex flex-col md:flex-row justify-between gap-3">
 
-                    <p class="text-gray-500 text-xs leading-6">
+                    <p class="text-[#968d7a] text-xs leading-6">
 
                         Chart data and market visualisation are provided by TradingView.
 
@@ -767,7 +934,7 @@
                         href="https://www.tradingview.com/markets/cryptocurrencies/prices-all/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="text-gold text-xs hover:underline">
+                        class="text-goldlight text-xs hover:underline">
 
                         Explore Market Data ↗
 
@@ -787,7 +954,7 @@
          CRYPTO MARKET OVERVIEW
     ====================================== -->
 
-    <section id="market-overview" class="py-20 px-4 md:px-6 bg-[#0d0d0d]">
+    <section id="market-overview" class="py-20 px-4 md:px-6 bg-[#0d0c09]">
 
         <div class="max-w-7xl mx-auto">
 
@@ -796,7 +963,7 @@
 
                 <div>
 
-                    <span class="text-gold uppercase tracking-[.25em] text-xs">
+                    <span class="text-goldlight uppercase tracking-[.25em] text-xs font-semibold">
                         Digital Asset Overview
                     </span>
 
@@ -810,7 +977,7 @@
 
                     </h2>
 
-                    <p class="text-gray-500 text-sm leading-7 mt-4 max-w-xl">
+                    <p class="text-[#b6ad99] text-sm leading-7 mt-4 max-w-xl">
 
                         Explore the wider cryptocurrency market through a visual
                         overview of digital assets and their relative market activity.
@@ -840,13 +1007,13 @@
                             Crypto Market Heatmap
                         </h2>
 
-                        <p class="text-gray-500 text-xs mt-2">
+                        <p class="text-[#b6ad99] text-xs mt-2">
                             Visual market comparison across digital assets.
                         </p>
 
                     </div>
 
-                    <span class="text-gold text-xs">
+                    <span class="text-goldlight text-xs">
                         Market Explorer
                     </span>
 
@@ -903,7 +1070,7 @@
 
             <div class="text-center max-w-2xl mx-auto mb-16 reveal">
 
-                <span class="text-gold uppercase tracking-[.25em] text-xs">
+                <span class="text-goldlight uppercase tracking-[.25em] text-xs font-semibold">
                     Understanding the Markets
                 </span>
 
@@ -917,10 +1084,10 @@
 
                 </h2>
 
-                <p class="text-gray-500 leading-7 mt-5">
+                <p class="text-[#b6ad99] leading-7 mt-5">
 
-                    Market information can help investors understand price behaviour,
-                    evaluate changing conditions and make more informed decisions.
+                    Clear market insight helps you plan your portfolio with confidence
+                    as every investment provides profits tailored to what you choose.
 
                 </p>
 
@@ -938,11 +1105,11 @@
                         ◈
                     </div>
 
-                    <h3 class="text-lg font-semibold mb-4">
+                    <h3 class="text-lg font-semibold text-white mb-4">
                         Price Analysis
                     </h3>
 
-                    <p class="text-gray-500 text-sm leading-7">
+                    <p class="text-[#b6ad99] text-sm leading-7">
 
                         Observe how digital asset prices move over different
                         periods and examine patterns in market activity.
@@ -960,11 +1127,11 @@
                         ⌖
                     </div>
 
-                    <h3 class="text-lg font-semibold mb-4">
+                    <h3 class="text-lg font-semibold text-white mb-4">
                         Market Trends
                     </h3>
 
-                    <p class="text-gray-500 text-sm leading-7">
+                    <p class="text-[#b6ad99] text-sm leading-7">
 
                         Explore market movements and compare the relative
                         performance of different cryptocurrency assets.
@@ -982,14 +1149,14 @@
                         ✧
                     </div>
 
-                    <h3 class="text-lg font-semibold mb-4">
-                        Risk Awareness
+                    <h3 class="text-lg font-semibold text-white mb-4">
+                        Tailored Growth Strategy
                     </h3>
 
-                    <p class="text-gray-500 text-sm leading-7">
+                    <p class="text-[#b6ad99] text-sm leading-7">
 
-                        Recognise that cryptocurrency markets can be volatile
-                        and that price movements may involve substantial risk.
+                        Pair live market awareness with structured allocation plans
+                        designed to deliver profits tailored to the tier and cycle you select.
 
                     </p>
 
@@ -1014,32 +1181,32 @@
 
             <div class="market-cta rounded-[2rem] p-9 md:p-16 text-center reveal">
 
-                <span class="text-gold text-xs uppercase tracking-[.3em]">
+                <span class="text-goldlight text-xs uppercase tracking-[.3em] font-semibold">
                     Globe Capital Assets
                 </span>
 
                 <h2 class="font-display text-3xl md:text-5xl mt-6 mb-7">
 
-                    Explore Opportunities With
+                    Grow Your Portfolio With
 
                     <span class="gold-text">
-                        A Clearer Perspective.
+                        Tailored Profit Plans.
                     </span>
 
                 </h2>
 
-                <p class="text-gray-400 leading-8 max-w-2xl mx-auto mb-10">
+                <p class="text-[#b6ad99] leading-8 max-w-2xl mx-auto mb-10">
 
-                    Learn more about our approach to financial markets,
-                    investment principles and the importance of informed
-                    decision-making.
+                    Every investment on Globe Capital Assets provides profits tailored to what
+                    you choose—select the plan or hardware allocation that fits your goals
+                    and start building steady returns.
 
                 </p>
 
                 <div class="flex flex-wrap justify-center gap-4">
 
                     <a
-                        href="index.html#investment-plans"
+                        href="index.php#investment-plans"
                         class="gold-button rounded-full px-9 py-4 text-sm font-semibold">
 
                         Explore Investment Plans
@@ -1047,10 +1214,10 @@
                     </a>
 
                     <a
-                        href="index.html#contact"
+                        href="index.php#mining-hardware"
                         class="outline-button rounded-full px-9 py-4 text-sm font-semibold">
 
-                        Contact Our Team
+                        View Mining Equipment
 
                     </a>
 
@@ -1063,358 +1230,96 @@
     </section>
 
 
-
-    <!-- =====================================
-         RISK DISCLOSURE
-    ====================================== -->
-
-    <section class="px-6 pb-16">
-
-        <div class="max-w-7xl mx-auto border-t border-white/10 pt-8">
-
-            <h3 class="text-white text-sm font-semibold mb-3">
-                Market Data & Risk Disclosure
-            </h3>
-
-            <p class="text-gray-600 text-xs leading-7">
-
-                Cryptocurrency prices and market information displayed on this
-                page are supplied by third-party market data providers. Data
-                availability, exchange coverage and update frequency may vary.
-                Market prices may be delayed and should be independently verified
-                before making financial decisions. Digital assets are highly
-                volatile and may result in partial or total loss of invested
-                capital. Nothing on this page constitutes financial, investment
-                or trading advice, or a recommendation to buy or sell any asset.
-
-            </p>
-
-        </div>
-
-    </section>
-
-    <?php
-    include('./included/floating-notifications.php');
-    ?>
-
-
-
     <!-- =====================================
          FOOTER
     ====================================== -->
-    <?php
-    include('./included/footer.php');
-    ?>
+
+    <footer class="border-t border-gold/15 bg-[#080808] py-12 px-6">
+
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-xs">
+
+            <p class="text-[#968d7a]">
+                &copy; <?php echo date('Y'); ?> <strong class="text-goldlight">Globe Capital Assets</strong>. All Rights Reserved.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-6">
+                <a href="index.php" class="footer-link">Home</a>
+                <a href="#market-chart" class="footer-link">Live Charts</a>
+                <a href="#market-overview" class="footer-link">Market Heatmap</a>
+                <a href="index.php#investment-plans" class="footer-link">Investment Plans</a>
+            </div>
+
+        </div>
+
+    </footer>
 
 
     <!-- =====================================
-         JAVASCRIPT
+         TRADINGVIEW CHART & SCROLL REVEAL
     ====================================== -->
 
+    <script src="https://s3.tradingview.com/tv.js"></script>
     <script>
+        let tvWidget = null;
+
+        function renderTradingViewChart(symbol, interval) {
+            const container = document.getElementById('tradingview-chart');
+            if (!container || typeof TradingView === 'undefined') return;
+            container.innerHTML = '';
+
+            tvWidget = new TradingView.widget({
+                "autosize": true,
+                "symbol": symbol,
+                "interval": interval,
+                "timezone": "Etc/UTC",
+                "theme": "dark",
+                "style": "1",
+                "locale": "en",
+                "toolbar_bg": "#12100b",
+                "enable_publishing": false,
+                "allow_symbol_change": false,
+                "container_id": "tradingview-chart",
+                "backgroundColor": "#080808",
+                "gridColor": "rgba(214, 181, 109, 0.08)"
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
-
-
-            /* =================================
-               MOBILE NAVIGATION
-            ================================== */
-
-            const menuToggle = document.getElementById('menu-toggle');
-
-            const mobileMenu = document.getElementById('mobile-menu');
-
-
-            if (menuToggle && mobileMenu) {
-
-                menuToggle.addEventListener('click', function() {
-
-                    const isClosed = mobileMenu.classList.toggle('hidden-menu');
-
-                    menuToggle.setAttribute(
-                        'aria-expanded',
-                        String(!isClosed)
-                    );
-
-                    menuToggle.setAttribute(
-                        'aria-label',
-                        isClosed ? 'Open menu' : 'Close menu'
-                    );
-
-                    menuToggle.innerHTML = isClosed ? '☰' : '✕';
-
-                });
-
-
-                mobileMenu.querySelectorAll('a').forEach(function(link) {
-
-                    link.addEventListener('click', function() {
-
-                        mobileMenu.classList.add('hidden-menu');
-
-                        menuToggle.setAttribute('aria-expanded', 'false');
-
-                        menuToggle.setAttribute('aria-label', 'Open menu');
-
-                        menuToggle.innerHTML = '☰';
-
-                    });
-
-                });
-
-
-                document.addEventListener('keydown', function(event) {
-
-                    if (event.key === 'Escape') {
-
-                        mobileMenu.classList.add('hidden-menu');
-
-                        menuToggle.setAttribute('aria-expanded', 'false');
-
-                        menuToggle.setAttribute('aria-label', 'Open menu');
-
-                        menuToggle.innerHTML = '☰';
-
-                    }
-
-                });
-
-            }
-
-
-
-            /* =================================
-               COPYRIGHT YEAR
-            ================================== */
-
-            const yearElement = document.getElementById('year');
-
-            if (yearElement) {
-
-                yearElement.textContent = new Date().getFullYear();
-
-            }
-
-
-
-            /* =================================
-               TRADINGVIEW ADVANCED CHART
-            ================================== */
-
-            const chartContainer = document.getElementById('tradingview-chart');
-
-            const assetSelector = document.getElementById('asset-selector');
-
-            const timeframeSelector = document.getElementById('timeframe-selector');
-
-            const updateChartButton = document.getElementById('update-chart');
-
-
-            function loadTradingViewChart() {
-
-                if (!chartContainer) return;
-
-
-                const selectedAsset = assetSelector.value;
-
-                const selectedTimeframe = timeframeSelector.value;
-
-
-                // Remove previous chart
-                chartContainer.innerHTML = '';
-
-
-                // Create TradingView widget container
-                const widgetContainer = document.createElement('div');
-
-                widgetContainer.className = 'tradingview-widget-container';
-
-                widgetContainer.style.width = '100%';
-
-                widgetContainer.style.height = '100%';
-
-
-                const widget = document.createElement('div');
-
-                widget.className = 'tradingview-widget-container__widget';
-
-                widget.style.width = '100%';
-
-                widget.style.height = '100%';
-
-
-                widgetContainer.appendChild(widget);
-
-
-                // Create external TradingView script
-                const script = document.createElement('script');
-
-                script.type = 'text/javascript';
-
-                script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-
-                script.async = true;
-
-
-                // TradingView chart settings
-                const chartSettings = {
-
-                    autosize: true,
-
-                    symbol: selectedAsset,
-
-                    interval: selectedTimeframe,
-
-                    timezone: 'Etc/UTC',
-
-                    theme: 'dark',
-
-                    style: '1',
-
-                    locale: 'en',
-
-                    backgroundColor: '#080808',
-
-                    gridColor: 'rgba(255,255,255,0.06)',
-
-                    hide_top_toolbar: false,
-
-                    hide_legend: false,
-
-                    allow_symbol_change: true,
-
-                    save_image: false,
-
-                    calendar: false,
-
-                    support_host: 'https://www.tradingview.com'
-
-                };
-
-
-                // Attach configuration
-                script.textContent = JSON.stringify(chartSettings);
-
-
-                widgetContainer.appendChild(script);
-
-                chartContainer.appendChild(widgetContainer);
-
-            }
-
-
-
-            // Initial chart
-            if (
-                chartContainer &&
-                assetSelector &&
-                timeframeSelector
-            ) {
-
-                loadTradingViewChart();
-
-
-                // Update chart when button is clicked
-                updateChartButton.addEventListener('click', function() {
-
-                    updateChartButton.textContent = 'Updating...';
-
-                    updateChartButton.disabled = true;
-
-                    loadTradingViewChart();
-
-                    setTimeout(function() {
-
-                        updateChartButton.textContent = 'Update Chart';
-
-                        updateChartButton.disabled = false;
-
-                    }, 900);
-
-                });
-
-
-                // Update automatically when asset changes
-                assetSelector.addEventListener('change', function() {
-
-                    loadTradingViewChart();
-
-                });
-
-
-                // Update automatically when timeframe changes
-                timeframeSelector.addEventListener('change', function() {
-
-                    loadTradingViewChart();
-
-                });
-
-            }
-
-
-
-            /* =================================
-               SCROLL REVEAL ANIMATIONS
-            ================================== */
-
-            const revealElements = document.querySelectorAll(
-                '.reveal, .reveal-left, .reveal-right'
-            );
-
-
-            const prefersReducedMotion = window.matchMedia(
-                '(prefers-reduced-motion: reduce)'
-            ).matches;
-
-
-            if (
-                'IntersectionObserver' in window &&
-                !prefersReducedMotion
-            ) {
-
-                const observer = new IntersectionObserver(
-
-                    function(entries, observer) {
-
-                        entries.forEach(function(entry) {
-
-                            if (entry.isIntersecting) {
-
-                                entry.target.classList.add('visible');
-
-                                observer.unobserve(entry.target);
-
-                            }
-
-                        });
-
-                    },
-
-                    {
-                        threshold: 0.12
-                    }
-
+            const assetSelect = document.getElementById('asset-selector');
+            const timeframeSelect = document.getElementById('timeframe-selector');
+            const updateBtn = document.getElementById('update-chart');
+
+            const initChart = () => {
+                renderTradingViewChart(
+                    assetSelect ? assetSelect.value : 'BINANCE:BTCUSDT',
+                    timeframeSelect ? timeframeSelect.value : 'D'
                 );
+            };
 
-
-                revealElements.forEach(function(element) {
-
-                    observer.observe(element);
-
-                });
-
+            if (typeof TradingView !== 'undefined') {
+                initChart();
             } else {
-
-                revealElements.forEach(function(element) {
-
-                    element.classList.add('visible');
-
-                });
-
+                const tvScript = document.querySelector('script[src="https://s3.tradingview.com/tv.js"]');
+                tvScript?.addEventListener('load', initChart);
             }
 
+            updateBtn?.addEventListener('click', initChart);
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, {
+                threshold: 0.12
+            });
+
+            document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach((el) => {
+                observer.observe(el);
+            });
         });
     </script>
-
 
 </body>
 

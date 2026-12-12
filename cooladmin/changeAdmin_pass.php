@@ -1,16 +1,15 @@
 <?php
 ini_set('display_errors', 0);
-?>
-
-<?php
 session_start();
 
-if (!isset($_SESSION['admin_user'])) {
-    // Redirect to login page if not logged in
+if (!isset($_SESSION['admin_user']) || empty($_SESSION['admin_user'])) {
     header("Location: index.php");
     exit;
 }
 
+$safeAdminUser = htmlspecialchars((string)($_SESSION['admin_user'] ?? ''), ENT_QUOTES, 'UTF-8');
+$safeAdminEmail = htmlspecialchars((string)($_SESSION['admin_email'] ?? ''), ENT_QUOTES, 'UTF-8');
+$currentSection = (string)($section ?? ($_GET['section'] ?? ''));
 ?>
 
 <!DOCTYPE html>
@@ -20,12 +19,13 @@ if (!isset($_SESSION['admin_user'])) {
     <!-- Required meta tags-->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="au theme template">
-    <meta name="author" content="Hau Nguyen">
-    <meta name="keywords" content="au theme template">
+    <meta name="description" content="Globe Capital Assets Change Admin Password">
+    <meta name="author" content="Globe Capital Assets">
+    <meta name="keywords" content="Globe Capital Assets Admin Update Password">
 
     <!-- Title Page-->
-    <title>Update Password</title>
+    <title>Update Password | Globe Capital Assets</title>
+    <link rel="icon" type="image/png" href="../assets/img/new-logo.png" />
 
     <!-- Fontfaces CSS-->
     <link href="css/font-face.css" rel="stylesheet" media="all">
@@ -48,6 +48,260 @@ if (!isset($_SESSION['admin_user'])) {
     <!-- Main CSS-->
     <link href="css/theme.css" rel="stylesheet" media="all">
 
+    <style>
+        /* =========================================================
+           GLOBE CAPITAL ASSETS UPDATE PASSWORD (BLACK + GOLD GLASS)
+           ========================================================= */
+        html,
+        body,
+        .page-wrapper,
+        .page-container,
+        .main-content {
+            background-color: #080808 !important;
+            color: #f8f5ec !important;
+        }
+
+        .page-container {
+            background-image:
+                radial-gradient(ellipse at 16% 10%, rgba(214, 181, 109, 0.14) 0%, transparent 45%),
+                radial-gradient(ellipse at 86% 85%, rgba(168, 135, 62, 0.09) 0%, transparent 45%),
+                linear-gradient(145deg, rgba(8, 8, 8, 0.98), rgba(17, 15, 10, 0.98)) !important;
+        }
+
+        /* Sidebar & Mobile Header */
+        .menu-sidebar,
+        .menu-sidebar__content,
+        .header-mobile,
+        .header-mobile__bar,
+        .navbar-mobile {
+            background: linear-gradient(180deg, rgba(16, 14, 10, 0.98), rgba(8, 8, 8, 0.99)) !important;
+            border-right: 1px solid rgba(214, 181, 109, 0.18) !important;
+        }
+
+        .menu-sidebar .logo {
+            background: rgba(14, 12, 9, 0.98) !important;
+            border-bottom: 1px solid rgba(214, 181, 109, 0.18) !important;
+            box-shadow: none !important;
+        }
+
+        .navbar-sidebar .navbar__list li a,
+        .navbar-mobile .navbar-mobile__list li a {
+            color: #b6ad99 !important;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .navbar-sidebar .navbar__list li.active>a,
+        .navbar-sidebar .navbar__list li a:hover,
+        .navbar-mobile .navbar-mobile__list li a:hover {
+            color: #E9D49A !important;
+            background: rgba(214, 181, 109, 0.12) !important;
+        }
+
+        .navbar-sidebar .navbar__sub-list,
+        .navbar-mobile .navbar-mobile-sub__list {
+            background: rgba(14, 12, 9, 0.95) !important;
+        }
+
+        .hamburger-inner,
+        .hamburger-inner::before,
+        .hamburger-inner::after {
+            background-color: #E9D49A !important;
+        }
+
+        /* Top Desktop Header */
+        .header-desktop {
+            background: linear-gradient(145deg, rgba(25, 22, 15, 0.90), rgba(12, 12, 11, 0.94)) !important;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(214, 181, 109, 0.22) !important;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+        }
+
+        .au-input {
+            background-color: rgba(8, 8, 7, 0.85) !important;
+            border: 1px solid rgba(214, 181, 109, 0.26) !important;
+            color: #fffaf0 !important;
+        }
+
+        .au-input::placeholder {
+            color: #968d7a !important;
+        }
+
+        .au-btn--submit {
+            background: linear-gradient(135deg, #E9D49A, #B99249) !important;
+            color: #090806 !important;
+            border: 1px solid rgba(233, 212, 154, 0.75) !important;
+        }
+
+        .au-btn--submit i {
+            color: #090806 !important;
+        }
+
+        .account-wrap .account-item>.content>a {
+            color: #E9D49A !important;
+            font-weight: 600;
+        }
+
+        .account-dropdown {
+            background: #14120c !important;
+            border: 1px solid rgba(214, 181, 109, 0.28) !important;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7) !important;
+        }
+
+        .account-dropdown .info {
+            border-bottom: 1px solid rgba(214, 181, 109, 0.16) !important;
+        }
+
+        .account-dropdown .info .content .email {
+            color: #b6ad99 !important;
+        }
+
+        .account-dropdown__item a,
+        .account-dropdown__footer a {
+            color: #e9dfc8 !important;
+        }
+
+        .account-dropdown__item a:hover,
+        .account-dropdown__footer a:hover {
+            background: rgba(214, 181, 109, 0.12) !important;
+            color: #E9D49A !important;
+        }
+
+        .account-dropdown__footer {
+            border-top: 1px solid rgba(214, 181, 109, 0.16) !important;
+        }
+
+        /* Glass Card & Form Styling */
+        .gca-form-card {
+            position: relative;
+            max-width: 620px;
+            background: linear-gradient(145deg, rgba(25, 22, 15, 0.92), rgba(12, 12, 11, 0.96)) !important;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(214, 181, 109, 0.26) !important;
+            border-radius: 22px !important;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 180, 0.08) !important;
+            overflow: hidden;
+        }
+
+        .gca-form-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 14%;
+            width: 72%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(233, 212, 154, 0.75), transparent);
+            pointer-events: none;
+        }
+
+        .gca-form-card .card-header {
+            background: rgba(214, 181, 109, 0.10) !important;
+            color: #E9D49A !important;
+            border-bottom: 1px solid rgba(214, 181, 109, 0.22) !important;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 18px 24px;
+        }
+
+        .gca-form-card .card-body {
+            padding: 24px;
+        }
+
+        .gca-form-card .form-control-label {
+            color: #e9dfc8 !important;
+            font-size: 0.84rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .gca-form-card .form-control {
+            background-color: rgba(8, 8, 7, 0.85) !important;
+            border: 1px solid rgba(214, 181, 109, 0.25) !important;
+            color: #fffaf0 !important;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+        }
+
+        .gca-form-card .form-control:focus {
+            background-color: rgba(12, 11, 9, 0.96) !important;
+            border-color: rgba(233, 212, 154, 0.65) !important;
+            box-shadow: 0 0 0 0.2rem rgba(214, 181, 109, 0.16) !important;
+            color: #fffaf0 !important;
+        }
+
+        .gca-form-card .form-control::placeholder {
+            color: #8f8674 !important;
+        }
+
+        .gca-form-card .help-block small {
+            color: #968d7a !important;
+        }
+
+        .btn-gca-submit {
+            background: linear-gradient(135deg, #E9D49A 0%, #D6B56D 55%, #A8873E 100%) !important;
+            border: 1px solid rgba(233, 212, 154, 0.75) !important;
+            color: #090806 !important;
+            font-weight: 700;
+            border-radius: 999px;
+            padding: 9px 20px;
+            font-size: 0.84rem;
+            letter-spacing: 0.04em;
+            transition: all 0.22s ease;
+        }
+
+        .btn-gca-submit:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 0 20px rgba(214, 181, 109, 0.32);
+        }
+
+        .btn-gca-reset {
+            background: rgba(239, 68, 68, 0.12) !important;
+            border: 1px solid rgba(248, 113, 113, 0.4) !important;
+            color: #fca5a5 !important;
+            font-weight: 600;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-size: 0.84rem;
+            transition: all 0.22s ease;
+        }
+
+        .btn-gca-reset:hover {
+            background-color: #dc3545 !important;
+            border-color: #dc3545 !important;
+            color: #fff !important;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            color: #6ee7b7;
+            border-radius: 12px;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            color: #fca5a5;
+            border-radius: 12px;
+        }
+
+        /* Footer Copyright */
+        .copyright {
+            color: #968d7a !important;
+            border-top: 1px solid rgba(214, 181, 109, 0.16);
+            padding-top: 1.5rem;
+            text-align: center;
+        }
+
+        .copyright strong {
+            color: #E9D49A !important;
+        }
+    </style>
+
 </head>
 
 <body class="animsition">
@@ -57,8 +311,8 @@ if (!isset($_SESSION['admin_user'])) {
             <div class="header-mobile__bar">
                 <div class="container-fluid">
                     <div class="header-mobile-inner">
-                        <a class="logo" href="index.html">
-                            <img src="images/logo.png" alt="CoolAdmin" width="100px" height="30px" />
+                        <a class="logo" href="dashboard">
+                            <img src="../assets/img/new-logo.png" alt="Globe Capital Assets" style="max-height: 40px; width: auto;" onerror="this.src='images/logo (3).png'" />
                         </a>
                         <button class="hamburger hamburger--slider" type="button">
                             <span class="hamburger-box">
@@ -85,17 +339,17 @@ if (!isset($_SESSION['admin_user'])) {
                         </li>
                         <li>
                             <a href="deposits">
-                                <i class="fas fa-arrow-down text-success me-2"></i>Deposits
+                                <i class="fas fa-arrow-down text-success mr-2"></i>Deposits
                             </a>
                         </li>
                         <li>
                             <a href="withdrawals">
-                                <i class="fas fa-arrow-up text-danger me-2"></i>Withdrawals
+                                <i class="fas fa-arrow-up text-danger mr-2"></i>Withdrawals
                             </a>
                         </li>
                         <li>
                             <a href="transactions">
-                                <i class="fas fa-exchange-alt text-primary me-2"></i>Transactions
+                                <i class="fas fa-exchange-alt mr-2" style="color: #E9D49A;"></i>Transactions
                             </a>
                         </li>
                         <li>
@@ -120,14 +374,14 @@ if (!isset($_SESSION['admin_user'])) {
         <!-- MENU SIDEBAR-->
         <aside class="menu-sidebar d-none d-lg-block">
             <div class="logo">
-                <a href="#">
-                    <img src="images/logo (3).png" alt="CoolAdmin" width="120px" height="10px" />
+                <a href="dashboard">
+                    <img src="../assets/img/new-logo.png" alt="Globe Capital Assets" style="max-height: 46px; width: auto;" onerror="this.src='images/logo (3).png'" />
                 </a>
             </div>
             <div class="menu-sidebar__content js-scrollbar1">
                 <nav class="navbar-sidebar">
                     <ul class="list-unstyled navbar__list">
-                        <li class="has-sub ">
+                        <li class="has-sub">
                             <a href="dashboard">
                                 <i class="fas fa-tachometer-alt"></i>Dashboard</a>
                         </li>
@@ -141,17 +395,17 @@ if (!isset($_SESSION['admin_user'])) {
                         </li>
                         <li>
                             <a href="deposits">
-                                <i class="fas fa-arrow-down text-success me-2"></i>Deposits
+                                <i class="fas fa-arrow-down text-success mr-2"></i>Deposits
                             </a>
                         </li>
                         <li>
                             <a href="withdrawals">
-                                <i class="fas fa-arrow-up text-danger me-2"></i>Withdrawals
+                                <i class="fas fa-arrow-up text-danger mr-2"></i>Withdrawals
                             </a>
                         </li>
                         <li>
                             <a href="transactions">
-                                <i class="fas fa-exchange-alt text-primary me-2"></i>Transactions
+                                <i class="fas fa-exchange-alt mr-2" style="color: #E9D49A;"></i>Transactions
                             </a>
                         </li>
                         <li>
@@ -161,7 +415,7 @@ if (!isset($_SESSION['admin_user'])) {
                         <li>
                             <a class="js-arrow" href="#">
                                 <i class="fa fa-download"></i>Backups</a>
-                            <ul class="list-unstyled navbar__sub-list js-sub-list">
+                            <ul class="navbar-mobile-sub__list list-unstyled js-sub-list">
                                 <li>
                                     <a href="export" target="_blank">Back up accounts</a>
                                 </li>
@@ -182,33 +436,30 @@ if (!isset($_SESSION['admin_user'])) {
                         <div class="header-wrap">
                             <form class="form-header" action="" method="POST">
                                 <input class="au-input au-input--xl" type="text" name="search"
-                                    placeholder="Search for datas &amp; reports..." />
-                                <button class="au-btn--submit bg-primary" type="submit">
+                                    placeholder="Search for data &amp; reports..." />
+                                <button class="au-btn--submit" type="submit">
                                     <i class="zmdi zmdi-search"></i>
                                 </button>
                             </form>
                             <div class="header-button">
-                                <div class="noti-wrap">
-
-                                </div>
+                                <div class="noti-wrap"></div>
                                 <div class="account-wrap">
                                     <div class="account-item clearfix js-item-menu">
                                         <div class="image">
-                                            <img src="images/icon/avatar-01.jpg" alt="John Doe" />
+                                            <img src="images/icon/avatar-01.jpg" alt="Admin Avatar" />
                                         </div>
                                         <div class="content">
-                                            <a class="js-acc-btn" href="#">Admin
-                                                <?php echo $_SESSION['admin_user']; ?></a>
+                                            <a class="js-acc-btn" href="#">Admin <?php echo $safeAdminUser; ?></a>
                                         </div>
                                         <div class="account-dropdown js-dropdown">
                                             <div class="info clearfix">
                                                 <div class="image">
                                                     <a href="#">
-                                                        <img src="images/icon/avatar-01.jpg" alt="John Doe" />
+                                                        <img src="images/icon/avatar-01.jpg" alt="Admin Avatar" />
                                                     </a>
                                                 </div>
                                                 <div class="content">
-                                                    <span class="email"><?php echo $_SESSION['admin_email']; ?></span>
+                                                    <span class="email"><?php echo $safeAdminEmail; ?></span>
                                                 </div>
                                             </div>
                                             <div class="account-dropdown__body">
@@ -236,61 +487,67 @@ if (!isset($_SESSION['admin_user'])) {
             <!-- HEADER DESKTOP-->
 
             <!-- MAIN CONTENT-->
-            <div class="main-content container">
-                <div class="card">
-                    <div class="card-header">
-                        <strong>CHANGE ADMIN PASSWORD</strong>
-                    </div>
-                    <?php
-                    if ($section == 'pass-change') {
-                        echo '<div class="alert alert-success m-2" role="alert">
-                Your password has been changed successfully.
-                 </div>';
-                    }
-
-                    if ($section == 'pass-error') {
-                        echo '<div class="alert alert-danger m-2" role="alert">
-                 Error - Password change failed, Be sure password and Confirm-password Matches.
-                </div>';
-                    }
-                    ?>
-                    <div class="card-body card-block">
-                        <form action="proc_changeAdminPass" method="post" class="">
-                            <div class="form-group">
-                                <label for="password" class=" form-control-label">PASSWORD</label>
-                                <input type="password" id="password" name="password" placeholder="password.."
-                                    class="form-control">
-                                <span class="help-block"><small>Enter password</small></span>
+            <div class="main-content">
+                <div class="section__content section__content--p30">
+                    <div class="container-fluid">
+                        <div class="card gca-form-card">
+                            <div class="card-header">
+                                <strong>CHANGE ADMIN PASSWORD</strong>
                             </div>
-                            <div class="form-group">
-                                <label for="confirm_password" class=" form-control-label">CONFIRM PASSWORD</label>
-                                <input type="confirm_password" id="confirm_password" name="confirm_password"
-                                    placeholder="confirm password.." class="form-control">
-                                <span class="help-block"><small>Please re-enter your password</small></span>
-                            </div>
-                            <button type="submit" class="btn btn-success btn-sm">
-                                <i class="fa fa-dot-circle-o"></i> Submit
-                            </button>
-                            <button type="reset" class="btn btn-danger btn-sm">
-                                <i class="fa fa-ban"></i> Reset
-                            </button>
-                        </form>
-                    </div>
+                            <?php
+                            if ($currentSection === 'pass-change') {
+                                echo '<div class="alert alert-success mx-4 mt-3 mb-0" role="alert">
+                                        Your password has been changed successfully.
+                                      </div>';
+                            }
 
+                            if ($currentSection === 'pass-error') {
+                                echo '<div class="alert alert-danger mx-4 mt-3 mb-0" role="alert">
+                                        Error - Password change failed. Be sure Password and Confirm Password match.
+                                      </div>';
+                            }
+                            ?>
+                            <div class="card-body card-block">
+                                <form action="proc_changeAdminPass" method="post">
+                                    <div class="form-group">
+                                        <label for="password" class="form-control-label">PASSWORD</label>
+                                        <input type="password" id="password" name="password" placeholder="Enter new password..."
+                                            class="form-control" required>
+                                        <span class="help-block"><small>Enter password</small></span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="confirm_password" class="form-control-label">CONFIRM PASSWORD</label>
+                                        <input type="password" id="confirm_password" name="confirm_password"
+                                            placeholder="Confirm new password..." class="form-control" required>
+                                        <span class="help-block"><small>Please re-enter your password</small></span>
+                                    </div>
+                                    <div class="d-flex flex-wrap" style="gap: 10px;">
+                                        <button type="submit" class="btn btn-gca-submit">
+                                            <i class="fa fa-dot-circle-o mr-1"></i> Submit
+                                        </button>
+                                        <button type="reset" class="btn btn-gca-reset">
+                                            <i class="fa fa-ban mr-1"></i> Reset
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-md-12">
+                                <div class="copyright">
+                                    &copy; <?php echo date('Y'); ?> <strong>Globe Capital Assets</strong>. All rights reserved.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="copyright">
-                        Copyright © 2025 Sovereign Nexar Capital, All rights reserved.
-                    </div>
-                </div>
-            </div>
+            <!-- END MAIN CONTENT-->
         </div>
+        <!-- END PAGE CONTAINER-->
 
     </div>
-
-
 
     <!-- Jquery JS-->
     <script src="vendor/jquery-3.2.1.min.js"></script>
@@ -298,20 +555,16 @@ if (!isset($_SESSION['admin_user'])) {
     <script src="vendor/bootstrap-4.1/popper.min.js"></script>
     <script src="vendor/bootstrap-4.1/bootstrap.min.js"></script>
     <!-- Vendor JS       -->
-    <script src="vendor/slick/slick.min.js">
-    </script>
+    <script src="vendor/slick/slick.min.js"></script>
     <script src="vendor/wow/wow.min.js"></script>
     <script src="vendor/animsition/animsition.min.js"></script>
-    <script src="vendor/bootstrap-progressbar/bootstrap-progressbar.min.js">
-    </script>
+    <script src="vendor/bootstrap-progressbar/bootstrap-progressbar.min.js"></script>
     <script src="vendor/counter-up/jquery.waypoints.min.js"></script>
-    <script src="vendor/counter-up/jquery.counterup.min.js">
-    </script>
+    <script src="vendor/counter-up/jquery.counterup.min.js"></script>
     <script src="vendor/circle-progress/circle-progress.min.js"></script>
     <script src="vendor/perfect-scrollbar/perfect-scrollbar.js"></script>
     <script src="vendor/chartjs/Chart.bundle.min.js"></script>
-    <script src="vendor/select2/select2.min.js">
-    </script>
+    <script src="vendor/select2/select2.min.js"></script>
 
     <!-- Main JS-->
     <script src="js/main.js"></script>
@@ -319,4 +572,3 @@ if (!isset($_SESSION['admin_user'])) {
 </body>
 
 </html>
-<!-- end document-->

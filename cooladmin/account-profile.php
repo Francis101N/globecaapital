@@ -3,7 +3,7 @@ session_start();
 include 'connect.php';
 
 // Check if admin is logged in
-if (!isset($_SESSION['admin_user'])) {
+if (!isset($_SESSION['admin_user']) || empty($_SESSION['admin_user'])) {
     header("Location: index");
     exit();
 }
@@ -13,10 +13,23 @@ $admin_user = $_SESSION['admin_user'];
 // Fetch admin details
 $query = "SELECT * FROM admin WHERE user = ?";
 $stmt = $conn->prepare($query);
-$stmt->bind_param("i", $admin_user);
-$stmt->execute();
-$result = $stmt->get_result();
-$admin = $result->fetch_assoc();
+$admin = null;
+if ($stmt) {
+    $stmt->bind_param("s", $admin_user);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    if ($result) {
+        $admin = $result->fetch_assoc();
+    }
+    $stmt->close();
+}
+
+$safeAdminUser = htmlspecialchars((string)($_SESSION['admin_user'] ?? ''), ENT_QUOTES, 'UTF-8');
+$safeAdminEmailSession = htmlspecialchars((string)($_SESSION['admin_email'] ?? ''), ENT_QUOTES, 'UTF-8');
+$profileUser = htmlspecialchars((string)($admin['user'] ?? $_SESSION['admin_user'] ?? 'Admin'), ENT_QUOTES, 'UTF-8');
+$profileEmail = htmlspecialchars((string)($admin['email'] ?? ''), ENT_QUOTES, 'UTF-8');
+$profilePass = htmlspecialchars((string)($admin['pass'] ?? ''), ENT_QUOTES, 'UTF-8');
+$profileDate = htmlspecialchars((string)($admin['date_created'] ?? ''), ENT_QUOTES, 'UTF-8');
 ?>
 
 <!DOCTYPE html>
@@ -26,12 +39,13 @@ $admin = $result->fetch_assoc();
     <!-- Required meta tags-->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="au theme template">
-    <meta name="author" content="Hau Nguyen">
-    <meta name="keywords" content="au theme template">
+    <meta name="description" content="Globe Capital Assets Admin Profile">
+    <meta name="author" content="Globe Capital Assets">
+    <meta name="keywords" content="Globe Capital Assets Admin Profile">
 
     <!-- Title Page-->
-    <title>Admin Profile</title>
+    <title>Admin Profile | Globe Capital Assets</title>
+    <link rel="icon" type="image/png" href="../assets/img/new-logo.png" />
 
     <!-- Fontfaces CSS-->
     <link href="css/font-face.css" rel="stylesheet" media="all">
@@ -54,71 +68,246 @@ $admin = $result->fetch_assoc();
     <!-- Main CSS-->
     <link href="css/theme.css" rel="stylesheet" media="all">
 
+    <style>
+        /* =========================================================
+           GLOBE CAPITAL ASSETS ADMIN PROFILE (BLACK + GOLD GLASS)
+           ========================================================= */
+        html,
+        body,
+        .page-wrapper,
+        .page-container,
+        .main-content {
+            background-color: #080808 !important;
+            color: #f8f5ec !important;
+        }
+
+        .page-container {
+            background-image:
+                radial-gradient(ellipse at 16% 10%, rgba(214, 181, 109, 0.14) 0%, transparent 45%),
+                radial-gradient(ellipse at 86% 85%, rgba(168, 135, 62, 0.09) 0%, transparent 45%),
+                linear-gradient(145deg, rgba(8, 8, 8, 0.98), rgba(17, 15, 10, 0.98)) !important;
+        }
+
+        /* Sidebar & Mobile Header */
+        .menu-sidebar,
+        .menu-sidebar__content,
+        .header-mobile,
+        .header-mobile__bar,
+        .navbar-mobile {
+            background: linear-gradient(180deg, rgba(16, 14, 10, 0.98), rgba(8, 8, 8, 0.99)) !important;
+            border-right: 1px solid rgba(214, 181, 109, 0.18) !important;
+        }
+
+        .menu-sidebar .logo {
+            background: rgba(14, 12, 9, 0.98) !important;
+            border-bottom: 1px solid rgba(214, 181, 109, 0.18) !important;
+            box-shadow: none !important;
+        }
+
+        .navbar-sidebar .navbar__list li a,
+        .navbar-mobile .navbar-mobile__list li a {
+            color: #b6ad99 !important;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .navbar-sidebar .navbar__list li.active>a,
+        .navbar-sidebar .navbar__list li a:hover,
+        .navbar-mobile .navbar-mobile__list li a:hover {
+            color: #E9D49A !important;
+            background: rgba(214, 181, 109, 0.12) !important;
+        }
+
+        .navbar-sidebar .navbar__sub-list,
+        .navbar-mobile .navbar-mobile-sub__list {
+            background: rgba(14, 12, 9, 0.95) !important;
+        }
+
+        .hamburger-inner,
+        .hamburger-inner::before,
+        .hamburger-inner::after {
+            background-color: #E9D49A !important;
+        }
+
+        /* Top Desktop Header */
+        .header-desktop {
+            background: linear-gradient(145deg, rgba(25, 22, 15, 0.90), rgba(12, 12, 11, 0.94)) !important;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(214, 181, 109, 0.22) !important;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+        }
+
+        .au-input {
+            background-color: rgba(8, 8, 7, 0.85) !important;
+            border: 1px solid rgba(214, 181, 109, 0.26) !important;
+            color: #fffaf0 !important;
+        }
+
+        .au-input::placeholder {
+            color: #968d7a !important;
+        }
+
+        .au-btn--submit {
+            background: linear-gradient(135deg, #E9D49A, #B99249) !important;
+            color: #090806 !important;
+            border: 1px solid rgba(233, 212, 154, 0.75) !important;
+        }
+
+        .au-btn--submit i {
+            color: #090806 !important;
+        }
+
+        .account-wrap .account-item>.content>a {
+            color: #E9D49A !important;
+            font-weight: 600;
+        }
+
+        .account-dropdown {
+            background: #14120c !important;
+            border: 1px solid rgba(214, 181, 109, 0.28) !important;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7) !important;
+        }
+
+        .account-dropdown .info {
+            border-bottom: 1px solid rgba(214, 181, 109, 0.16) !important;
+        }
+
+        .account-dropdown .info .content .email {
+            color: #b6ad99 !important;
+        }
+
+        .account-dropdown__item a,
+        .account-dropdown__footer a {
+            color: #e9dfc8 !important;
+        }
+
+        .account-dropdown__item a:hover,
+        .account-dropdown__footer a:hover {
+            background: rgba(214, 181, 109, 0.12) !important;
+            color: #E9D49A !important;
+        }
+
+        .account-dropdown__footer {
+            border-top: 1px solid rgba(214, 181, 109, 0.16) !important;
+        }
+
+        /* Profile Glass Card */
+        .gca-profile-card {
+            position: relative;
+            max-width: 600px;
+            margin: 12px auto;
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(25, 22, 15, 0.92), rgba(12, 12, 11, 0.96));
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(214, 181, 109, 0.28);
+            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 232, 180, 0.10);
+            overflow: hidden;
+        }
+
+        .gca-profile-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 14%;
+            width: 72%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(233, 212, 154, 0.8), transparent);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .gca-profile-header {
+            background:
+                radial-gradient(circle at top, rgba(214, 181, 109, 0.22), transparent 65%),
+                rgba(18, 15, 10, 0.95);
+            border-bottom: 1px solid rgba(214, 181, 109, 0.20);
+            color: #fffaf0;
+            text-align: center;
+            padding: 36px 24px 28px;
+        }
+
+        .gca-profile-header img {
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            border: 2px solid rgba(233, 212, 154, 0.65);
+            object-fit: cover;
+            box-shadow: 0 0 24px rgba(214, 181, 109, 0.24);
+        }
+
+        .gca-profile-header h3 {
+            color: #fffaf0;
+            font-weight: 700;
+            margin-top: 14px;
+            margin-bottom: 4px;
+        }
+
+        .gca-role-badge {
+            display: inline-block;
+            padding: 0.25rem 0.8rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #E9D49A;
+            background: rgba(214, 181, 109, 0.12);
+            border: 1px solid rgba(214, 181, 109, 0.32);
+            border-radius: 999px;
+        }
+
+        .gca-profile-body {
+            padding: 28px 30px;
+        }
+
+        .gca-info-item {
+            margin-bottom: 18px;
+        }
+
+        .gca-info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .gca-info-item label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #E9D49A;
+            margin-bottom: 6px;
+        }
+
+        .gca-info-input {
+            width: 100%;
+            background-color: rgba(8, 8, 7, 0.86);
+            border: 1px solid rgba(214, 181, 109, 0.24);
+            color: #fffaf0;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.92rem;
+        }
+
+        .gca-info-input:focus {
+            outline: none;
+            border-color: rgba(233, 212, 154, 0.6);
+        }
+
+        /* Footer Copyright */
+        .copyright {
+            color: #968d7a !important;
+            border-top: 1px solid rgba(214, 181, 109, 0.16);
+            padding-top: 1.5rem;
+            text-align: center;
+        }
+
+        .copyright strong {
+            color: #E9D49A !important;
+        }
+    </style>
+
 </head>
-<style>
-    body {
-        background-color: #f8f9fc;
-        font-family: 'Poppins', sans-serif;
-    }
-
-    .profile-card {
-        max-width: 600px;
-        margin: 10px auto;
-        background: #fff;
-        border-radius: 16px;
-        box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
-        overflow: hidden;
-        transition: 0.3s ease;
-    }
-
-    .profile-header {
-        background: linear-gradient(135deg, #007bff, #00b4d8);
-        color: white;
-        text-align: center;
-        padding: 40px 20px;
-    }
-
-    .profile-header img {
-        width: 130px;
-        height: 130px;
-        border-radius: 50%;
-        border: 4px solid #fff;
-        object-fit: cover;
-        box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
-    }
-
-    .profile-body {
-        padding: 30px;
-    }
-
-    .info-item {
-        margin-bottom: 18px;
-    }
-
-    .info-item label {
-        font-weight: 600;
-        color: #555;
-    }
-
-    .info-item p {
-        font-size: 15px;
-        color: #333;
-        margin: 0;
-    }
-
-    .btn-edit {
-        background: #007bff;
-        border: none;
-        border-radius: 8px;
-        padding: 10px 20px;
-        color: white;
-        font-weight: 500;
-    }
-
-    .btn-edit:hover {
-        background: black;
-    }
-</style>
 
 <body class="animsition">
     <div class="page-wrapper">
@@ -127,8 +316,8 @@ $admin = $result->fetch_assoc();
             <div class="header-mobile__bar">
                 <div class="container-fluid">
                     <div class="header-mobile-inner">
-                        <a class="logo" href="index.html">
-                            <img src="images/logo (3).png" alt="CoolAdmin" width="100px" height="15px" />
+                        <a class="logo" href="dashboard">
+                            <img src="../assets/img/new-logo.png" alt="Globe Capital Assets" style="max-height: 40px; width: auto;" onerror="this.src='images/logo (3).png'" />
                         </a>
                         <button class="hamburger hamburger--slider" type="button">
                             <span class="hamburger-box">
@@ -155,17 +344,17 @@ $admin = $result->fetch_assoc();
                         </li>
                         <li>
                             <a href="deposits">
-                                <i class="fas fa-arrow-down text-success me-2"></i>Deposits
+                                <i class="fas fa-arrow-down text-success mr-2"></i>Deposits
                             </a>
                         </li>
                         <li>
                             <a href="withdrawals">
-                                <i class="fas fa-arrow-up text-danger me-2"></i>Withdrawals
+                                <i class="fas fa-arrow-up text-danger mr-2"></i>Withdrawals
                             </a>
                         </li>
                         <li>
                             <a href="transactions">
-                                <i class="fas fa-exchange-alt text-primary me-2"></i>Transactions
+                                <i class="fas fa-exchange-alt mr-2" style="color: #E9D49A;"></i>Transactions
                             </a>
                         </li>
                         <li>
@@ -190,8 +379,8 @@ $admin = $result->fetch_assoc();
         <!-- MENU SIDEBAR-->
         <aside class="menu-sidebar d-none d-lg-block">
             <div class="logo">
-                <a href="#">
-                    <img src="images/logo (3).png" alt="CoolAdmin" width="120px" height="10px" />
+                <a href="dashboard">
+                    <img src="../assets/img/new-logo.png" alt="Globe Capital Assets" style="max-height: 46px; width: auto;" onerror="this.src='images/logo (3).png'" />
                 </a>
             </div>
             <div class="menu-sidebar__content js-scrollbar1">
@@ -209,19 +398,19 @@ $admin = $result->fetch_assoc();
                             <a href="account_holders">
                                 <i class="fas fa-table"></i>Account Holders</a>
                         </li>
-                         <li>
-                            <a href="deposits" >
-                                <i class="fas fa-arrow-down text-success me-2"></i>Deposits
+                        <li>
+                            <a href="deposits">
+                                <i class="fas fa-arrow-down text-success mr-2"></i>Deposits
                             </a>
                         </li>
                         <li>
                             <a href="withdrawals">
-                                <i class="fas fa-arrow-up text-danger me-2"></i>Withdrawals
+                                <i class="fas fa-arrow-up text-danger mr-2"></i>Withdrawals
                             </a>
                         </li>
                         <li>
                             <a href="transactions">
-                                <i class="fas fa-exchange-alt text-primary me-2"></i>Transactions
+                                <i class="fas fa-exchange-alt mr-2" style="color: #E9D49A;"></i>Transactions
                             </a>
                         </li>
                         <li>
@@ -252,33 +441,30 @@ $admin = $result->fetch_assoc();
                         <div class="header-wrap">
                             <form class="form-header" action="" method="POST">
                                 <input class="au-input au-input--xl" type="text" name="search"
-                                    placeholder="Search for datas &amp; reports..." />
-                                <button class="au-btn--submit bg-primary" type="submit">
+                                    placeholder="Search for data &amp; reports..." />
+                                <button class="au-btn--submit" type="submit">
                                     <i class="zmdi zmdi-search"></i>
                                 </button>
                             </form>
                             <div class="header-button">
-                                <div class="noti-wrap">
-
-                                </div>
+                                <div class="noti-wrap"></div>
                                 <div class="account-wrap">
                                     <div class="account-item clearfix js-item-menu">
                                         <div class="image">
-                                            <img src="images/icon/avatar-01.jpg" alt="John Doe" />
+                                            <img src="images/icon/avatar-01.jpg" alt="Admin Avatar" />
                                         </div>
                                         <div class="content">
-                                            <a class="js-acc-btn" href="#">Admin
-                                                <?php echo $_SESSION['admin_user']; ?></a>
+                                            <a class="js-acc-btn" href="#">Admin <?php echo $safeAdminUser; ?></a>
                                         </div>
                                         <div class="account-dropdown js-dropdown">
                                             <div class="info clearfix">
                                                 <div class="image">
                                                     <a href="#">
-                                                        <img src="images/icon/avatar-01.jpg" alt="John Doe" />
+                                                        <img src="images/icon/avatar-01.jpg" alt="Admin Avatar" />
                                                     </a>
                                                 </div>
                                                 <div class="content">
-                                                    <span class="email"><?php echo $_SESSION['admin_email']; ?></span>
+                                                    <span class="email"><?php echo $safeAdminEmailSession; ?></span>
                                                 </div>
                                             </div>
                                             <div class="account-dropdown__body">
@@ -309,60 +495,49 @@ $admin = $result->fetch_assoc();
             <div class="main-content">
                 <div class="section__content section__content--p30">
                     <div class="container-fluid">
-
-
-                        <div class="profile-card">
-                            <div class="profile-header">
-                                <div class="image">
-                                    <img src="images/icon/avatar-01.jpg" alt="John Doe" />
+                        <div class="gca-profile-card">
+                            <div class="gca-profile-header">
+                                <div class="image d-inline-block">
+                                    <img src="images/icon/avatar-01.jpg" alt="Admin Avatar" />
                                 </div>
-                                <h3 class="mt-3"><?php echo htmlspecialchars($admin['user']); ?></h3>
-                                <p class="text-light mb-0">Administrator</p>
+                                <h3><?php echo $profileUser; ?></h3>
+                                <span class="gca-role-badge">Administrator</span>
                             </div>
 
-                            <div class="profile-body">
-                                <div class="info-item">
-                                    <label><i class="bi bi-envelope-fill me-2 text-primary"></i>Email</label><br>
-                                    <input type="text" name="email" id="email"
-                                        value="<?php echo htmlspecialchars($admin['email']); ?>" readonly>
+                            <div class="gca-profile-body">
+                                <div class="gca-info-item">
+                                    <label for="email"><i class="fa fa-envelope mr-2"></i>Email</label>
+                                    <input type="text" name="email" id="email" class="gca-info-input"
+                                        value="<?php echo $profileEmail; ?>" readonly>
                                 </div>
 
-                                <div class="info-item">
-                                    <label><i class="bi bi-key-fill me-2 text-primary"></i>Password</label><br>
-                                    <input type="text" name="password" id="password"
-                                        value="<?php echo htmlspecialchars($admin['pass']); ?>" readonly>
+                                <div class="gca-info-item">
+                                    <label for="password"><i class="fa fa-key mr-2"></i>Password</label>
+                                    <input type="text" name="password" id="password" class="gca-info-input"
+                                        value="<?php echo $profilePass; ?>" readonly>
                                 </div>
 
-                                <div class="info-item">
-                                    <label><i class="bi bi-calendar3 me-2 text-primary"></i>Date Created</label><br>
-                                    <input type="text" name="date" id="date"
-                                        value="<?php echo htmlspecialchars($admin['date_created']); ?>" readonly>
+                                <div class="gca-info-item">
+                                    <label for="date"><i class="fa fa-calendar mr-2"></i>Date Created</label>
+                                    <input type="text" name="date" id="date" class="gca-info-input"
+                                        value="<?php echo $profileDate; ?>" readonly>
                                 </div>
-
-                                <!-- <div class="text-center mt-4">
-                                    <a href="edit-admin-profile.php" class="btn btn-edit">
-                                        <i class="bi bi-pencil-square me-1"></i> Edit Profile
-                                    </a>
-                                </div> -->
                             </div>
                         </div>
 
-                        <br><br>
-                        <div class="row">
+                        <div class="row mt-5">
                             <div class="col-md-12">
                                 <div class="copyright">
-                                    <p>Copyright © 2025 Sovereign Nexar Capital All rights reserved.</p>
+                                    &copy; <?php echo date('Y'); ?> <strong>Globe Capital Assets</strong>. All rights reserved.
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-
-
             </div>
+            <!-- END MAIN CONTENT-->
         </div>
-    </div>
-    </div>
+        <!-- END PAGE CONTAINER-->
 
     </div>
 
@@ -372,20 +547,16 @@ $admin = $result->fetch_assoc();
     <script src="vendor/bootstrap-4.1/popper.min.js"></script>
     <script src="vendor/bootstrap-4.1/bootstrap.min.js"></script>
     <!-- Vendor JS       -->
-    <script src="vendor/slick/slick.min.js">
-    </script>
+    <script src="vendor/slick/slick.min.js"></script>
     <script src="vendor/wow/wow.min.js"></script>
     <script src="vendor/animsition/animsition.min.js"></script>
-    <script src="vendor/bootstrap-progressbar/bootstrap-progressbar.min.js">
-    </script>
+    <script src="vendor/bootstrap-progressbar/bootstrap-progressbar.min.js"></script>
     <script src="vendor/counter-up/jquery.waypoints.min.js"></script>
-    <script src="vendor/counter-up/jquery.counterup.min.js">
-    </script>
+    <script src="vendor/counter-up/jquery.counterup.min.js"></script>
     <script src="vendor/circle-progress/circle-progress.min.js"></script>
     <script src="vendor/perfect-scrollbar/perfect-scrollbar.js"></script>
     <script src="vendor/chartjs/Chart.bundle.min.js"></script>
-    <script src="vendor/select2/select2.min.js">
-    </script>
+    <script src="vendor/select2/select2.min.js"></script>
 
     <!-- Main JS-->
     <script src="js/main.js"></script>
@@ -393,4 +564,3 @@ $admin = $result->fetch_assoc();
 </body>
 
 </html>
-<!-- end document-->

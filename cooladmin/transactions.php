@@ -2,11 +2,14 @@
 session_start();
 require('connect.php');
 
-if (!isset($_SESSION['admin_user'])) {
-    // Redirect to login page if not logged in
+if (!isset($_SESSION['admin_user']) || empty($_SESSION['admin_user'])) {
     header("Location: index");
     exit;
 }
+
+$safeAdminUser = htmlspecialchars((string)($_SESSION['admin_user'] ?? ''), ENT_QUOTES, 'UTF-8');
+$safeAdminFullnames = htmlspecialchars((string)($_SESSION['admin_fullnames'] ?? ''), ENT_QUOTES, 'UTF-8');
+$safeAdminEmail = htmlspecialchars((string)($_SESSION['admin_email'] ?? ''), ENT_QUOTES, 'UTF-8');
 ?>
 
 <!DOCTYPE html>
@@ -16,12 +19,13 @@ if (!isset($_SESSION['admin_user'])) {
     <!-- Required meta tags-->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="au theme template">
-    <meta name="author" content="Hau Nguyen">
-    <meta name="keywords" content="au theme template">
+    <meta name="description" content="Globe Capital Assets Transactions Overview">
+    <meta name="author" content="Globe Capital Assets">
+    <meta name="keywords" content="Globe Capital Assets Admin Transactions">
 
     <!-- Title Page-->
-    <title>Transactions - Sovereign Nexar Capital</title>
+    <title>Transactions | Globe Capital Assets</title>
+    <link rel="icon" type="image/png" href="../assets/img/new-logo.png" />
 
     <!-- Fontfaces CSS-->
     <link href="css/font-face.css" rel="stylesheet" media="all">
@@ -44,44 +48,255 @@ if (!isset($_SESSION['admin_user'])) {
     <!-- Main CSS-->
     <link href="css/theme.css" rel="stylesheet" media="all">
 
+    <style>
+        /* =========================================================
+           GLOBE CAPITAL ASSETS TRANSACTIONS OVERVIEW (BLACK + GOLD GLASS)
+           ========================================================= */
+        html,
+        body,
+        .page-wrapper,
+        .page-container,
+        .main-content {
+            background-color: #080808 !important;
+            color: #f8f5ec !important;
+        }
+
+        .page-container {
+            background-image:
+                radial-gradient(ellipse at 16% 10%, rgba(214, 181, 109, 0.14) 0%, transparent 45%),
+                radial-gradient(ellipse at 86% 85%, rgba(168, 135, 62, 0.09) 0%, transparent 45%),
+                linear-gradient(145deg, rgba(8, 8, 8, 0.98), rgba(17, 15, 10, 0.98)) !important;
+        }
+
+        /* Sidebar & Mobile Header */
+        .menu-sidebar,
+        .menu-sidebar__content,
+        .header-mobile,
+        .header-mobile__bar,
+        .navbar-mobile {
+            background: linear-gradient(180deg, rgba(16, 14, 10, 0.98), rgba(8, 8, 8, 0.99)) !important;
+            border-right: 1px solid rgba(214, 181, 109, 0.18) !important;
+        }
+
+        .menu-sidebar .logo {
+            background: rgba(14, 12, 9, 0.98) !important;
+            border-bottom: 1px solid rgba(214, 181, 109, 0.18) !important;
+            box-shadow: none !important;
+        }
+
+        .navbar-sidebar .navbar__list li a,
+        .navbar-mobile .navbar-mobile__list li a {
+            color: #b6ad99 !important;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .navbar-sidebar .navbar__list li.active>a,
+        .navbar-sidebar .navbar__list li a:hover,
+        .navbar-mobile .navbar-mobile__list li a:hover {
+            color: #E9D49A !important;
+            background: rgba(214, 181, 109, 0.12) !important;
+        }
+
+        .navbar-sidebar .navbar__sub-list,
+        .navbar-mobile .navbar-mobile-sub__list {
+            background: rgba(14, 12, 9, 0.95) !important;
+        }
+
+        .hamburger-inner,
+        .hamburger-inner::before,
+        .hamburger-inner::after {
+            background-color: #E9D49A !important;
+        }
+
+        /* Top Desktop Header */
+        .header-desktop {
+            background: linear-gradient(145deg, rgba(25, 22, 15, 0.90), rgba(12, 12, 11, 0.94)) !important;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(214, 181, 109, 0.22) !important;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+        }
+
+        .au-input {
+            background-color: rgba(8, 8, 7, 0.85) !important;
+            border: 1px solid rgba(214, 181, 109, 0.26) !important;
+            color: #fffaf0 !important;
+        }
+
+        .au-input::placeholder {
+            color: #968d7a !important;
+        }
+
+        .au-btn--submit {
+            background: linear-gradient(135deg, #E9D49A, #B99249) !important;
+            color: #090806 !important;
+            border: 1px solid rgba(233, 212, 154, 0.75) !important;
+        }
+
+        .au-btn--submit i {
+            color: #090806 !important;
+        }
+
+        .account-wrap .account-item>.content>a {
+            color: #E9D49A !important;
+            font-weight: 600;
+        }
+
+        .account-dropdown {
+            background: #14120c !important;
+            border: 1px solid rgba(214, 181, 109, 0.28) !important;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7) !important;
+        }
+
+        .account-dropdown .info {
+            border-bottom: 1px solid rgba(214, 181, 109, 0.16) !important;
+        }
+
+        .account-dropdown .info .content .name a {
+            color: #fffaf0 !important;
+        }
+
+        .account-dropdown .info .content .email {
+            color: #b6ad99 !important;
+        }
+
+        .account-dropdown__item a,
+        .account-dropdown__footer a {
+            color: #e9dfc8 !important;
+        }
+
+        .account-dropdown__item a:hover,
+        .account-dropdown__footer a:hover {
+            background: rgba(214, 181, 109, 0.12) !important;
+            color: #E9D49A !important;
+        }
+
+        .account-dropdown__footer {
+            border-top: 1px solid rgba(214, 181, 109, 0.16) !important;
+        }
+
+        /* Section Title & Dark Glass Table */
+        .title-5 {
+            color: #E9D49A !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.03em;
+        }
+
+        .gca-table-card {
+            position: relative;
+            background: linear-gradient(145deg, rgba(25, 22, 15, 0.92), rgba(12, 12, 11, 0.97));
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(214, 181, 109, 0.26);
+            border-radius: 22px;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 180, 0.08);
+            overflow: hidden;
+        }
+
+        .gca-table-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 14%;
+            width: 72%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(233, 212, 154, 0.75), transparent);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .gca-table-card .table,
+        .gca-table-card .table-responsive {
+            background-color: #12100b !important;
+            color: #f8f5ec !important;
+            margin-bottom: 0 !important;
+        }
+
+        .gca-table-card .table thead.gca-table-head tr,
+        .gca-table-card .table thead.gca-table-head th {
+            background-color: #1c1810 !important;
+            color: #E9D49A !important;
+            border-color: rgba(214, 181, 109, 0.24) !important;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 15px 12px !important;
+            vertical-align: middle !important;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .gca-table-card .table tbody tr {
+            background-color: #12100b !important;
+        }
+
+        .gca-table-card .table tbody tr:nth-of-type(odd) {
+            background-color: #16130d !important;
+        }
+
+        .gca-table-card .table tbody tr:nth-of-type(even) {
+            background-color: #110f0a !important;
+        }
+
+        .gca-table-card .table tbody tr td {
+            background-color: inherit !important;
+            color: #e9dfc8 !important;
+            border-color: rgba(214, 181, 109, 0.14) !important;
+            padding: 15px 12px !important;
+            vertical-align: middle !important;
+            text-align: center;
+            font-size: 0.9rem;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .gca-table-card .table tbody tr:hover,
+        .gca-table-card .table tbody tr:hover td {
+            background-color: rgba(214, 181, 109, 0.14) !important;
+            color: #fffaf0 !important;
+        }
+
+        .gca-type-deposit {
+            background: rgba(16, 185, 129, 0.16);
+            color: #6ee7b7;
+            border: 1px solid rgba(52, 211, 153, 0.4);
+        }
+
+        .gca-type-withdraw {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+        }
+
+        .gca-type-other {
+            background: rgba(214, 181, 109, 0.16);
+            color: #E9D49A;
+            border: 1px solid rgba(233, 212, 154, 0.42);
+        }
+
+        /* Footer Copyright */
+        .copyright {
+            color: #968d7a !important;
+            border-top: 1px solid rgba(214, 181, 109, 0.16);
+            padding-top: 1.5rem;
+            text-align: center;
+        }
+
+        .copyright strong {
+            color: #E9D49A !important;
+        }
+
+        @media (max-width: 768px) {
+
+            .gca-table-card .table thead.gca-table-head th,
+            .gca-table-card .table tbody tr td {
+                padding: 12px 9px !important;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+
 </head>
-<style>
-    table th,
-    table td {
-        padding: 1rem 0.8rem;
-        /* spacious padding */
-        vertical-align: middle;
-        text-align: center;
-        font-size: 0.95rem;
-    }
-
-    .table-striped>tbody>tr:nth-of-type(odd) {
-        background-color: rgba(46, 149, 196, 0.05);
-    }
-
-    .table-hover tbody tr:hover {
-        background-color: rgba(46, 149, 196, 0.1);
-        transition: background-color 0.3s ease;
-    }
-
-    img.rounded-circle {
-        object-fit: cover;
-    }
-
-    @media (max-width: 768px) {
-
-        table th,
-        table td {
-            padding: 0.6rem 0.4rem;
-            font-size: 0.8rem;
-        }
-
-        img.rounded-circle {
-            width: 40px;
-            height: 40px;
-        }
-    }
-</style>
 
 <body class="animsition">
     <div class="page-wrapper">
@@ -90,8 +305,8 @@ if (!isset($_SESSION['admin_user'])) {
             <div class="header-mobile__bar">
                 <div class="container-fluid">
                     <div class="header-mobile-inner">
-                        <a class="logo" href="index">
-                            <img src="images/logo (3).png" alt="CoolAdmin" width="100px" height="15px" />
+                        <a class="logo" href="dashboard">
+                            <img src="../assets/img/new-logo.png" alt="Globe Capital Assets" style="max-height: 40px; width: auto;" onerror="this.src='images/logo (3).png'" />
                         </a>
                         <button class="hamburger hamburger--slider" type="button">
                             <span class="hamburger-box">
@@ -118,17 +333,17 @@ if (!isset($_SESSION['admin_user'])) {
                         </li>
                         <li>
                             <a href="deposits">
-                                <i class="fas fa-arrow-down text-success me-2"></i>Deposits
+                                <i class="fas fa-arrow-down text-success mr-2"></i>Deposits
                             </a>
                         </li>
                         <li>
                             <a href="withdrawals">
-                                <i class="fas fa-arrow-up text-danger me-2"></i>Withdrawals
+                                <i class="fas fa-arrow-up text-danger mr-2"></i>Withdrawals
                             </a>
                         </li>
                         <li>
                             <a href="transactions">
-                                <i class="fas fa-exchange-alt text-primary me-2"></i>Transactions
+                                <i class="fas fa-exchange-alt mr-2" style="color: #E9D49A;"></i>Transactions
                             </a>
                         </li>
                         <li>
@@ -147,13 +362,14 @@ if (!isset($_SESSION['admin_user'])) {
                     </ul>
                 </div>
             </nav>
-        </header> <!-- END HEADER MOBILE-->
+        </header>
+        <!-- END HEADER MOBILE-->
 
         <!-- MENU SIDEBAR-->
         <aside class="menu-sidebar d-none d-lg-block">
             <div class="logo">
-                <a href="#">
-                    <img src="images/logo (3).png" alt="CoolAdmin" width="120px" height="10px" />
+                <a href="dashboard">
+                    <img src="../assets/img/new-logo.png" alt="Globe Capital Assets" style="max-height: 46px; width: auto;" onerror="this.src='images/logo (3).png'" />
                 </a>
             </div>
             <div class="menu-sidebar__content js-scrollbar1">
@@ -173,17 +389,17 @@ if (!isset($_SESSION['admin_user'])) {
                         </li>
                         <li>
                             <a href="deposits">
-                                <i class="fas fa-arrow-down text-success me-2"></i>Deposits
+                                <i class="fas fa-arrow-down text-success mr-2"></i>Deposits
                             </a>
                         </li>
                         <li>
                             <a href="withdrawals">
-                                <i class="fas fa-arrow-up text-danger me-2"></i>Withdrawals
+                                <i class="fas fa-arrow-up text-danger mr-2"></i>Withdrawals
                             </a>
                         </li>
                         <li class="active">
                             <a href="transactions">
-                                <i class="fas fa-exchange-alt text-primary me-2"></i>Transactions
+                                <i class="fas fa-exchange-alt mr-2" style="color: #E9D49A;"></i>Transactions
                             </a>
                         </li>
                         <li>
@@ -193,7 +409,7 @@ if (!isset($_SESSION['admin_user'])) {
                         <li>
                             <a class="js-arrow" href="#">
                                 <i class="fa fa-download"></i>Backups</a>
-                            <ul class="list-unstyled navbar__sub-list js-sub-list">
+                            <ul class="navbar-mobile-sub__list list-unstyled js-sub-list">
                                 <li>
                                     <a href="export" target="_blank">Back up accounts</a>
                                 </li>
@@ -214,36 +430,33 @@ if (!isset($_SESSION['admin_user'])) {
                         <div class="header-wrap">
                             <form class="form-header" action="" method="POST">
                                 <input class="au-input au-input--xl" type="text" name="search"
-                                    placeholder="Search for datas &amp; reports..." />
-                                <button class="au-btn--submit bg-primary" type="submit">
+                                    placeholder="Search for data &amp; reports..." />
+                                <button class="au-btn--submit" type="submit">
                                     <i class="zmdi zmdi-search"></i>
                                 </button>
                             </form>
                             <div class="header-button">
-                                <div class="noti-wrap">
-
-                                </div>
+                                <div class="noti-wrap"></div>
                                 <div class="account-wrap">
                                     <div class="account-item clearfix js-item-menu">
                                         <div class="image">
-                                            <img src="images/icon/avatar-01.jpg" alt="John Doe" />
+                                            <img src="images/icon/avatar-01.jpg" alt="Admin Avatar" />
                                         </div>
                                         <div class="content">
-                                            <a class="js-acc-btn" href="#">Admin
-                                                <?php echo $_SESSION['admin_user']; ?></a>
+                                            <a class="js-acc-btn" href="#">Admin <?php echo $safeAdminUser; ?></a>
                                         </div>
                                         <div class="account-dropdown js-dropdown">
                                             <div class="info clearfix">
                                                 <div class="image">
                                                     <a href="#">
-                                                        <img src="images/icon/avatar-01.jpg" alt="John Doe" />
+                                                        <img src="images/icon/avatar-01.jpg" alt="Admin Avatar" />
                                                     </a>
                                                 </div>
                                                 <div class="content">
                                                     <h5 class="name">
-                                                        <a href="#"><?php echo $_SESSION['admin_fullnames']; ?></a>
+                                                        <a href="#"><?php echo $safeAdminFullnames; ?></a>
                                                     </h5>
-                                                    <span class="email"><?php echo $_SESSION['admin_email']; ?></span>
+                                                    <span class="email"><?php echo $safeAdminEmail; ?></span>
                                                 </div>
                                             </div>
                                             <div class="account-dropdown__body">
@@ -273,72 +486,89 @@ if (!isset($_SESSION['admin_user'])) {
             <!-- MAIN CONTENT-->
             <div class="main-content">
                 <div class="section__content section__content--p30">
+                    <div class="container-fluid">
+                        <div class="row m-1">
+                            <div class="col-12">
+                                <!-- DATA TABLE -->
+                                <h3 class="title-5 mb-4">Transactions Overview</h3>
+                                <div class="gca-table-card">
+                                    <div class="table-responsive">
+                                        <table class="table" style="min-width: 1000px;">
+                                            <thead class="gca-table-head">
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Account ID</th>
+                                                    <th>Username</th>
+                                                    <th>Type</th>
+                                                    <th>Currency</th>
+                                                    <th>Amount</th>
+                                                    <th>Reference</th>
+                                                    <th>Description</th>
+                                                    <th>Date Created</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <?php
+                                                $query = 'SELECT * FROM transactions ORDER BY created_at DESC';
+                                                $result = mysqli_query($conn, $query);
+                                                $serial = 1;
+                                                $hasTransactions = false;
 
+                                                if ($result && mysqli_num_rows($result) > 0) {
+                                                    while ($row = mysqli_fetch_assoc($result)) {
+                                                        $hasTransactions = true;
+                                                        $typeRaw = (string)($row['type'] ?? '');
+                                                        $typeSafe = htmlspecialchars($typeRaw, ENT_QUOTES, 'UTF-8');
 
-                    <div class="row m-1">
-                        <div class="col-12">
-                            <!-- DATA TABLE -->
-                            <h3 class="title-5 mb-3 text-primary">Account Holders</h3>
-                            <div class="table-responsive">
-                                <div class="table-responsive">
-                                    <table class="table table-striped table-hover table-bordered align-middle"
-                                        style="min-width:1000px;">
-                                        <thead class="table-dark">
-                                            <tr>
-                                                <th>#</th>
-                                                <th>Account ID</th>
-                                                <th>Username</th>
-                                                <th>Type</th>
-                                                <th>Currency</th>
-                                                <th>Amount</th>
-                                                <th>Reference</th>
-                                                <th>Description</th>
-                                                <th>Date Created</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <?php
-                                            $query = 'SELECT * FROM transactions ORDER BY created_at DESC';
-                                            $result = mysqli_query($conn, $query);
-                                            $serial = 1; // initialize row number
-                                            
-                                            while ($row = mysqli_fetch_assoc($result)) {
-                                                echo "<tr>";
-                                                echo "<td>" . $serial++ . "</td>";
-                                                echo "<td>" . htmlspecialchars($row['account_id']) . "</td>";
-                                                echo "<td>" . htmlspecialchars($row['username']) . "</td>";
-                                                echo "<td>" . htmlspecialchars($row['type']) . "</td>";
-                                                echo "<td>" . htmlspecialchars($row['currency']) . "</td>";
-                                                echo "<td>$" . number_format($row['amount'], 2) . "</td>";
-                                                echo "<td>" . htmlspecialchars($row['reference']) . "</td>";
-                                                echo "<td>" . htmlspecialchars($row['description']) . "</td>";
-                                                echo "<td>" . htmlspecialchars($row['created_at']) . "</td>";
-                                                echo "</tr>";
-                                            }
-                                            ?>
-                                        </tbody>
-                                    </table>
+                                                        if (strcasecmp($typeRaw, 'Deposit') === 0) {
+                                                            $typeBadgeClass = 'gca-type-deposit';
+                                                        } elseif (strcasecmp($typeRaw, 'Withdraw') === 0 || strcasecmp($typeRaw, 'Withdrawal') === 0) {
+                                                            $typeBadgeClass = 'gca-type-withdraw';
+                                                        } else {
+                                                            $typeBadgeClass = 'gca-type-other';
+                                                        }
 
+                                                        $amountFormatted = '$' . number_format((float)($row['amount'] ?? 0), 2);
+
+                                                        echo "<tr>";
+                                                        echo "<td>" . $serial++ . "</td>";
+                                                        echo "<td>" . htmlspecialchars((string)($row['account_id'] ?? ''), ENT_QUOTES, 'UTF-8') . "</td>";
+                                                        echo "<td>" . htmlspecialchars((string)($row['username'] ?? ''), ENT_QUOTES, 'UTF-8') . "</td>";
+                                                        echo "<td><span class='badge " . $typeBadgeClass . " px-3 py-2 rounded-pill'>" . $typeSafe . "</span></td>";
+                                                        echo "<td>" . htmlspecialchars((string)($row['currency'] ?? ''), ENT_QUOTES, 'UTF-8') . "</td>";
+                                                        echo "<td style='color: #E9D49A; font-weight: 600;'>" . $amountFormatted . "</td>";
+                                                        echo "<td>" . htmlspecialchars((string)($row['reference'] ?? ''), ENT_QUOTES, 'UTF-8') . "</td>";
+                                                        echo "<td>" . htmlspecialchars((string)($row['description'] ?? ''), ENT_QUOTES, 'UTF-8') . "</td>";
+                                                        echo "<td>" . htmlspecialchars((string)($row['created_at'] ?? ''), ENT_QUOTES, 'UTF-8') . "</td>";
+                                                        echo "</tr>";
+                                                    }
+                                                }
+
+                                                if (!$hasTransactions) {
+                                                    echo "<tr><td colspan='9' class='py-4' style='color: #b6ad99;'>No transaction records found.</td></tr>";
+                                                }
+                                                ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
-
+                                <!-- END DATA TABLE -->
                             </div>
-                            <!-- END DATA TABLE -->
                         </div>
-                    </div>
-                    <br><br>
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="copyright">
-                                Copyright © 2025 Sovereign Nexar Capital All rights reserved.
+
+                        <div class="row mt-5">
+                            <div class="col-md-12">
+                                <div class="copyright">
+                                    &copy; <?php echo date('Y'); ?> <strong>Globe Capital Assets</strong>. All rights reserved.
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-
+            <!-- END MAIN CONTENT-->
         </div>
-
-    </div>
+        <!-- END PAGE CONTAINER-->
 
     </div>
 
@@ -348,20 +578,16 @@ if (!isset($_SESSION['admin_user'])) {
     <script src="vendor/bootstrap-4.1/popper.min.js"></script>
     <script src="vendor/bootstrap-4.1/bootstrap.min.js"></script>
     <!-- Vendor JS       -->
-    <script src="vendor/slick/slick.min.js">
-    </script>
+    <script src="vendor/slick/slick.min.js"></script>
     <script src="vendor/wow/wow.min.js"></script>
     <script src="vendor/animsition/animsition.min.js"></script>
-    <script src="vendor/bootstrap-progressbar/bootstrap-progressbar.min.js">
-    </script>
+    <script src="vendor/bootstrap-progressbar/bootstrap-progressbar.min.js"></script>
     <script src="vendor/counter-up/jquery.waypoints.min.js"></script>
-    <script src="vendor/counter-up/jquery.counterup.min.js">
-    </script>
+    <script src="vendor/counter-up/jquery.counterup.min.js"></script>
     <script src="vendor/circle-progress/circle-progress.min.js"></script>
     <script src="vendor/perfect-scrollbar/perfect-scrollbar.js"></script>
     <script src="vendor/chartjs/Chart.bundle.min.js"></script>
-    <script src="vendor/select2/select2.min.js">
-    </script>
+    <script src="vendor/select2/select2.min.js"></script>
 
     <!-- Main JS-->
     <script src="js/main.js"></script>
@@ -369,4 +595,3 @@ if (!isset($_SESSION['admin_user'])) {
 </body>
 
 </html>
-<!-- end document-->

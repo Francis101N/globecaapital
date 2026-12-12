@@ -61,16 +61,16 @@ if ($inserted) {
   // ===================== ADMIN EMAIL NOTIFICATION =====================
   $admin = new PHPMailer();
   $admin->isSMTP();
-  $admin->Host = 'mail.globecapitalassets.com';
+  $admin->Host = 'mail.sovereignnexarcapital.net';
   $admin->SMTPAuth = true;
   $admin->Port = 465;
   $admin->SMTPSecure = 'ssl';
-  $admin->Username = '';
-  $admin->Password = '';
-  $admin->From = '';
+  $admin->Username = 'notifications@sovereignnexarcapital.net';
+  $admin->Password = 'Xk88GHvX3r3LKLd';
+  $admin->From = 'notifications@sovereignnexarcapital.net';
   $admin->FromName = 'Globe Capital Assets';
   $admin->isHTML(true);
-  $admin->addAddress('support@globecapitalassets.com');
+  $admin->addAddress('francisnwankwo1972@gmail.com');
   $admin->Subject = "New Deposit Alert - " . $safeUsername . " ($" . $formattedAmount . ")";
 
   $admin->Body = '

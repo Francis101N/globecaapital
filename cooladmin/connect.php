@@ -6,22 +6,22 @@ ini_set('display_errors', 1);
 date_default_timezone_set('America/New_York');
 
 
-    $mysqlUserName      = "";
-    $mysqlPassword      = "";
-    $mysqlHostName      = "localhost";
-    $DbName             = "";
-    $backup_name        = "mybackup.sql";
+$mysqlUserName      = "globecapital";
+$mysqlPassword      = "GLOBEcapital@2026";
+$mysqlHostName      = "localhost";
+$DbName             = "globecapital";
+$backup_name        = "mybackup.sql";
+$tables             = "login";
 
 
 @$conn = mysqli_connect($mysqlHostName, $mysqlUserName, $mysqlPassword, $DbName);
 // @ $conn = mysqli_connect('localhost','nitapri1_gbnk','certification231','nitapri1_gbnk');
 
-if (!$conn) { 
+if (!$conn) {
 
     echo 'Could not connect to host';
 
     exit;
-
 }
 
 
@@ -55,6 +55,3 @@ $imgpath = 'http://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['REQUEST_URI']) 
 $contact_phone = '+1(650) 620-0568';
 
 $contact_name = 'Alexander Maclerren';
-
-
-?>

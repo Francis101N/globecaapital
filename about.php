@@ -259,7 +259,7 @@
                 <div class="absolute -inset-4 border border-gold/20 rounded-3xl"></div>
 
                 <img
-                    src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=85"
+                    src="./assets/img/crypto.jpg"
                     alt="Financial analysis displayed on a computer"
                     class="relative w-full h-[450px] object-cover rounded-3xl">
 

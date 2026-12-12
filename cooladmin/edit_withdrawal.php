@@ -2,29 +2,43 @@
 session_start();
 require('connect.php');
 
-if (!isset($_SESSION['admin_user'])) {
-    // Redirect to login page if not logged in
+if (!isset($_SESSION['admin_user']) || empty($_SESSION['admin_user'])) {
     header("Location: index");
     exit;
 }
 
-$token = $_GET['token'] ?? '';
-if (empty($token)) {
-    die("<div class='alert alert-danger text-center mt-5'>Invalid Withdraw Token.</div>");
-}
+$safeAdminUser = htmlspecialchars((string)($_SESSION['admin_user'] ?? ''), ENT_QUOTES, 'UTF-8');
+$safeAdminEmail = htmlspecialchars((string)($_SESSION['admin_email'] ?? ''), ENT_QUOTES, 'UTF-8');
 
+$token = trim((string)($_GET['token'] ?? ''));
+if ($token === '') {
+    die("<div class='alert alert-danger text-center m-5'>Invalid Withdraw Token.</div>");
+}
 
 // Fetch withdrawal data
 $stmt = $conn->prepare("SELECT * FROM withdrawal WHERE token = ?");
-$stmt->bind_param("s", $token); // <-- s for string
-$stmt->execute();
-$result = $stmt->get_result();
-$withdrawal = $result->fetch_assoc();
-
-if (!$withdrawal) {
-    die("<div class='alert alert-danger text-center mt-5'>Withdrawal record not found.</div>");
+$withdrawal = null;
+if ($stmt) {
+    $stmt->bind_param("s", $token);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    if ($result) {
+        $withdrawal = $result->fetch_assoc();
+    }
+    $stmt->close();
 }
 
+if (!$withdrawal) {
+    die("<div class='alert alert-danger text-center m-5'>Withdrawal record not found.</div>");
+}
+
+$safeToken = htmlspecialchars((string)($withdrawal['token'] ?? ''), ENT_QUOTES, 'UTF-8');
+$safeUsername = htmlspecialchars((string)($withdrawal['username'] ?? ''), ENT_QUOTES, 'UTF-8');
+$safeWalletType = htmlspecialchars((string)($withdrawal['wallet_type'] ?? ''), ENT_QUOTES, 'UTF-8');
+$safeAmount = htmlspecialchars((string)($withdrawal['amount'] ?? ''), ENT_QUOTES, 'UTF-8');
+$safeReference = htmlspecialchars((string)($withdrawal['reference'] ?? ''), ENT_QUOTES, 'UTF-8');
+$safeDescription = htmlspecialchars((string)($withdrawal['description'] ?? ''), ENT_QUOTES, 'UTF-8');
+$currentStatus = (string)($withdrawal['status'] ?? 'Pending');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -33,19 +47,19 @@ if (!$withdrawal) {
     <!-- Required meta tags-->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="au theme template">
-    <meta name="author" content="Hau Nguyen">
-    <meta name="keywords" content="au theme template">
+    <meta name="description" content="Globe Capital Assets Edit Withdrawal">
+    <meta name="author" content="Globe Capital Assets">
+    <meta name="keywords" content="Globe Capital Assets Admin Edit Withdrawal">
 
     <!-- Title Page-->
-    <title>Edit Withdrawal</title>
-    <span></span>
+    <title>Edit Withdrawal | Globe Capital Assets</title>
+    <link rel="icon" type="image/png" href="../assets/img/new-logo.png" />
+
     <!-- Fontfaces CSS-->
     <link href="css/font-face.css" rel="stylesheet" media="all">
     <link href="vendor/font-awesome-4.7/css/font-awesome.min.css" rel="stylesheet" media="all">
     <link href="vendor/font-awesome-5/css/fontawesome-all.min.css" rel="stylesheet" media="all">
     <link href="vendor/mdi-font/css/material-design-iconic-font.min.css" rel="stylesheet" media="all">
-    <link rel="icon" href="images/trust-icon.png" type="image/png">
 
     <!-- Bootstrap CSS-->
     <link href="vendor/bootstrap-4.1/bootstrap.min.css" rel="stylesheet" media="all">
@@ -62,27 +76,262 @@ if (!$withdrawal) {
     <!-- Main CSS-->
     <link href="css/theme.css" rel="stylesheet" media="all">
 
+    <style>
+        /* =========================================================
+           GLOBE CAPITAL ASSETS EDIT WITHDRAWAL (BLACK + GOLD GLASS)
+           ========================================================= */
+        html,
+        body,
+        .page-wrapper,
+        .page-container,
+        .main-content {
+            background-color: #080808 !important;
+            color: #f8f5ec !important;
+        }
+
+        .page-container {
+            background-image:
+                radial-gradient(ellipse at 16% 10%, rgba(214, 181, 109, 0.14) 0%, transparent 45%),
+                radial-gradient(ellipse at 86% 85%, rgba(168, 135, 62, 0.09) 0%, transparent 45%),
+                linear-gradient(145deg, rgba(8, 8, 8, 0.98), rgba(17, 15, 10, 0.98)) !important;
+        }
+
+        /* Sidebar & Mobile Header */
+        .menu-sidebar,
+        .menu-sidebar__content,
+        .header-mobile,
+        .header-mobile__bar,
+        .navbar-mobile {
+            background: linear-gradient(180deg, rgba(16, 14, 10, 0.98), rgba(8, 8, 8, 0.99)) !important;
+            border-right: 1px solid rgba(214, 181, 109, 0.18) !important;
+        }
+
+        .menu-sidebar .logo {
+            background: rgba(14, 12, 9, 0.98) !important;
+            border-bottom: 1px solid rgba(214, 181, 109, 0.18) !important;
+            box-shadow: none !important;
+        }
+
+        .navbar-sidebar .navbar__list li a,
+        .navbar-mobile .navbar-mobile__list li a {
+            color: #b6ad99 !important;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .navbar-sidebar .navbar__list li.active>a,
+        .navbar-sidebar .navbar__list li a:hover,
+        .navbar-mobile .navbar-mobile__list li a:hover {
+            color: #E9D49A !important;
+            background: rgba(214, 181, 109, 0.12) !important;
+        }
+
+        .navbar-sidebar .navbar__sub-list,
+        .navbar-mobile .navbar-mobile-sub__list {
+            background: rgba(14, 12, 9, 0.95) !important;
+        }
+
+        .hamburger-inner,
+        .hamburger-inner::before,
+        .hamburger-inner::after {
+            background-color: #E9D49A !important;
+        }
+
+        /* Top Desktop Header */
+        .header-desktop {
+            background: linear-gradient(145deg, rgba(25, 22, 15, 0.90), rgba(12, 12, 11, 0.94)) !important;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(214, 181, 109, 0.22) !important;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+        }
+
+        .au-input {
+            background-color: rgba(8, 8, 7, 0.85) !important;
+            border: 1px solid rgba(214, 181, 109, 0.26) !important;
+            color: #fffaf0 !important;
+        }
+
+        .au-input::placeholder {
+            color: #968d7a !important;
+        }
+
+        .au-btn--submit {
+            background: linear-gradient(135deg, #E9D49A, #B99249) !important;
+            color: #090806 !important;
+            border: 1px solid rgba(233, 212, 154, 0.75) !important;
+        }
+
+        .au-btn--submit i {
+            color: #090806 !important;
+        }
+
+        .account-wrap .account-item>.content>a {
+            color: #E9D49A !important;
+            font-weight: 600;
+        }
+
+        .account-dropdown {
+            background: #14120c !important;
+            border: 1px solid rgba(214, 181, 109, 0.28) !important;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7) !important;
+        }
+
+        .account-dropdown .info {
+            border-bottom: 1px solid rgba(214, 181, 109, 0.16) !important;
+        }
+
+        .account-dropdown .info .content .email {
+            color: #b6ad99 !important;
+        }
+
+        .account-dropdown__item a,
+        .account-dropdown__footer a {
+            color: #e9dfc8 !important;
+        }
+
+        .account-dropdown__item a:hover,
+        .account-dropdown__footer a:hover {
+            background: rgba(214, 181, 109, 0.12) !important;
+            color: #E9D49A !important;
+        }
+
+        .account-dropdown__footer {
+            border-top: 1px solid rgba(214, 181, 109, 0.16) !important;
+        }
+
+        /* Edit Glass Box */
+        .gca-edit-box {
+            position: relative;
+            max-width: 600px;
+            background: linear-gradient(145deg, rgba(25, 22, 15, 0.92), rgba(12, 12, 11, 0.96));
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            margin: 16px auto;
+            padding: 30px;
+            border-radius: 22px;
+            border: 1px solid rgba(214, 181, 109, 0.26);
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 180, 0.08);
+            overflow: hidden;
+        }
+
+        .gca-edit-box::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 14%;
+            width: 72%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(233, 212, 154, 0.75), transparent);
+            pointer-events: none;
+        }
+
+        .gca-edit-title {
+            color: #E9D49A;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .gca-edit-box .form-label {
+            color: #e9dfc8;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .gca-edit-box .form-control,
+        .gca-edit-box .form-select {
+            width: 100%;
+            background-color: rgba(8, 8, 7, 0.85) !important;
+            border: 1px solid rgba(214, 181, 109, 0.25) !important;
+            color: #fffaf0 !important;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+        }
+
+        .gca-edit-box .form-control:focus,
+        .gca-edit-box .form-select:focus {
+            background-color: rgba(12, 11, 9, 0.96) !important;
+            border-color: rgba(233, 212, 154, 0.65) !important;
+            box-shadow: 0 0 0 0.2rem rgba(214, 181, 109, 0.16) !important;
+            color: #fffaf0 !important;
+            outline: none;
+        }
+
+        .gca-edit-box .form-control[readonly] {
+            background-color: rgba(214, 181, 109, 0.07) !important;
+            color: #e9dfc8 !important;
+        }
+
+        .gca-edit-box select option {
+            background-color: #14120c;
+            color: #fffaf0;
+        }
+
+        .btn-gca-save {
+            background: linear-gradient(135deg, #E9D49A 0%, #D6B56D 55%, #A8873E 100%) !important;
+            border: 1px solid rgba(233, 212, 154, 0.75) !important;
+            color: #090806 !important;
+            font-weight: 700;
+            border-radius: 999px;
+            padding: 9px 22px;
+            font-size: 0.86rem;
+            transition: all 0.22s ease;
+        }
+
+        .btn-gca-save:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 0 20px rgba(214, 181, 109, 0.32);
+        }
+
+        .btn-gca-cancel {
+            background: rgba(255, 250, 240, 0.06) !important;
+            border: 1px solid rgba(214, 181, 109, 0.32) !important;
+            color: #e9dfc8 !important;
+            font-weight: 600;
+            border-radius: 999px;
+            padding: 9px 20px;
+            font-size: 0.86rem;
+            transition: all 0.22s ease;
+        }
+
+        .btn-gca-cancel:hover {
+            background: rgba(214, 181, 109, 0.14) !important;
+            color: #E9D49A !important;
+            text-decoration: none;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            color: #6ee7b7;
+            border-radius: 12px;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            color: #fca5a5;
+            border-radius: 12px;
+        }
+
+        /* Footer Copyright */
+        .copyright {
+            color: #968d7a !important;
+            border-top: 1px solid rgba(214, 181, 109, 0.16);
+            padding-top: 1.5rem;
+            text-align: center;
+        }
+
+        .copyright strong {
+            color: #E9D49A !important;
+        }
+    </style>
+
 </head>
-<style>
-    body {
-        background: #f8f9fa;
-        font-family: 'Segoe UI', sans-serif;
-    }
-
-    .edit-box {
-        max-width: 600px;
-        background: #fff;
-        margin: 50px auto;
-        padding: 30px;
-        border-radius: 12px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    }
-
-    .status {
-        width: 100%;
-        height: 35px;
-    }
-</style>
 
 <body class="animsition">
     <div class="page-wrapper">
@@ -91,8 +340,8 @@ if (!$withdrawal) {
             <div class="header-mobile__bar">
                 <div class="container-fluid">
                     <div class="header-mobile-inner">
-                        <a class="logo" href="#">
-                            <img src="images/logo (3).png" alt="CoolAdmin" width="120px" height="15px" />
+                        <a class="logo" href="dashboard">
+                            <img src="../assets/img/new-logo.png" alt="Globe Capital Assets" style="max-height: 40px; width: auto;" onerror="this.src='images/logo (3).png'" />
                         </a>
                         <button class="hamburger hamburger--slider" type="button">
                             <span class="hamburger-box">
@@ -119,17 +368,17 @@ if (!$withdrawal) {
                         </li>
                         <li>
                             <a href="deposits">
-                                <i class="fas fa-arrow-down text-success me-2"></i>Deposits
+                                <i class="fas fa-arrow-down text-success mr-2"></i>Deposits
                             </a>
                         </li>
                         <li class="active">
                             <a href="withdrawals">
-                                <i class="fas fa-arrow-up text-danger me-2"></i>Withdrawals
+                                <i class="fas fa-arrow-up text-danger mr-2"></i>Withdrawals
                             </a>
                         </li>
                         <li>
                             <a href="transactions">
-                                <i class="fas fa-exchange-alt text-primary me-2"></i>Transactions
+                                <i class="fas fa-exchange-alt mr-2" style="color: #E9D49A;"></i>Transactions
                             </a>
                         </li>
                         <li>
@@ -154,8 +403,8 @@ if (!$withdrawal) {
         <!-- MENU SIDEBAR-->
         <aside class="menu-sidebar d-none d-lg-block">
             <div class="logo">
-                <a href="#">
-                    <img src="images/logo (3).png" alt="CoolAdmin" width="140px" height="10px" />
+                <a href="dashboard">
+                    <img src="../assets/img/new-logo.png" alt="Globe Capital Assets" style="max-height: 46px; width: auto;" onerror="this.src='images/logo (3).png'" />
                 </a>
             </div>
             <div class="menu-sidebar__content js-scrollbar1">
@@ -175,20 +424,19 @@ if (!$withdrawal) {
                         </li>
                         <li>
                             <a href="deposits">
-                                <i class="fas fa-arrow-down text-success me-2"></i>Deposits
+                                <i class="fas fa-arrow-down text-success mr-2"></i>Deposits
                             </a>
                         </li>
                         <li class="active">
                             <a href="withdrawals">
-                                <i class="fas fa-arrow-up text-danger me-2"></i>Withdrawals
+                                <i class="fas fa-arrow-up text-danger mr-2"></i>Withdrawals
                             </a>
                         </li>
                         <li>
                             <a href="transactions">
-                                <i class="fas fa-exchange-alt text-primary me-2"></i>Transactions
+                                <i class="fas fa-exchange-alt mr-2" style="color: #E9D49A;"></i>Transactions
                             </a>
                         </li>
-
                         <li>
                             <a href="update_account">
                                 <i class="far fa-check-square"></i>Update Account</a>
@@ -196,7 +444,7 @@ if (!$withdrawal) {
                         <li>
                             <a class="js-arrow" href="#">
                                 <i class="fa fa-download"></i>Backups</a>
-                            <ul class="list-unstyled navbar__sub-list js-sub-list">
+                            <ul class="navbar-mobile-sub__list list-unstyled js-sub-list">
                                 <li>
                                     <a href="export" target="_blank">Back up accounts</a>
                                 </li>
@@ -217,33 +465,30 @@ if (!$withdrawal) {
                         <div class="header-wrap">
                             <form class="form-header" action="" method="POST">
                                 <input class="au-input au-input--xl" type="text" name="search"
-                                    placeholder="Search for datas &amp; reports..." />
-                                <button class="au-btn--submit bg-primary" type="submit">
+                                    placeholder="Search for data &amp; reports..." />
+                                <button class="au-btn--submit" type="submit">
                                     <i class="zmdi zmdi-search"></i>
                                 </button>
                             </form>
                             <div class="header-button">
-                                <div class="noti-wrap">
-
-                                </div>
+                                <div class="noti-wrap"></div>
                                 <div class="account-wrap">
                                     <div class="account-item clearfix js-item-menu">
                                         <div class="image">
-                                            <img src="images/icon/avatar-01.jpg" alt="John Doe" />
+                                            <img src="images/icon/avatar-01.jpg" alt="Admin Avatar" />
                                         </div>
                                         <div class="content">
-                                            <a class="js-acc-btn" href="#">Admin
-                                                <?php echo $_SESSION['admin_user']; ?></a>
+                                            <a class="js-acc-btn" href="#">Admin <?php echo $safeAdminUser; ?></a>
                                         </div>
                                         <div class="account-dropdown js-dropdown">
                                             <div class="info clearfix">
                                                 <div class="image">
                                                     <a href="#">
-                                                        <img src="images/icon/avatar-01.jpg" alt="John Doe" />
+                                                        <img src="images/icon/avatar-01.jpg" alt="Admin Avatar" />
                                                     </a>
                                                 </div>
                                                 <div class="content">
-                                                    <span class="email"><?php echo $_SESSION['admin_email']; ?></span>
+                                                    <span class="email"><?php echo $safeAdminEmail; ?></span>
                                                 </div>
                                             </div>
                                             <div class="account-dropdown__body">
@@ -272,80 +517,85 @@ if (!$withdrawal) {
 
             <!-- MAIN CONTENT-->
             <div class="main-content">
+                <div class="section__content section__content--p30">
+                    <div class="container-fluid">
+                        <div class="gca-edit-box">
+                            <h4 class="gca-edit-title">Edit Withdrawal</h4>
 
-                <div class="edit-box">
-                    <h4 class="text-center mb-4 fw-bold text-primary">Edit Withdrawal</h4>
-                    <?php if (isset($_GET['success'])): ?>
-                        <div class="alert alert-success text-center fw-semibold fade show mt-3">
-                            Withdrawal record updated successfully!
-                        </div>
-                    <?php endif; ?>
-                    <?php if (isset($_GET['error'])): ?>
-                        <div class="alert alert-danger text-center fw-semibold fade show mt-3">
-                           Failed to Update!
-                        </div>
-                    <?php endif; ?>
+                            <?php if (isset($_GET['success'])): ?>
+                                <div class="alert alert-success text-center mb-4" role="alert">
+                                    Withdrawal record updated successfully!
+                                </div>
+                            <?php endif; ?>
 
+                            <?php if (isset($_GET['error'])): ?>
+                                <div class="alert alert-danger text-center mb-4" role="alert">
+                                    Failed to Update!
+                                </div>
+                            <?php endif; ?>
 
-                    <form action="proc_edit_withdrawal" method="POST">
-                        <input type="hidden" name="token" value="<?php echo htmlspecialchars($withdrawal['token']); ?>">
+                            <form action="proc_edit_withdrawal" method="POST">
+                                <input type="hidden" name="token" value="<?php echo $safeToken; ?>">
 
-                        <div class="mb-3">
-                            <label class="form-label">Username</label>
-                            <input type="text" class="form-control"
-                                value="<?php echo htmlspecialchars($withdrawal['username']); ?>" name="username"
-                                readonly>
+                                <div class="form-group">
+                                    <label class="form-label">Username</label>
+                                    <input type="text" class="form-control"
+                                        value="<?php echo $safeUsername; ?>" name="username" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Wallet Type</label>
+                                    <input type="text" name="wallet_type" class="form-control"
+                                        value="<?php echo $safeWalletType; ?>" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Amount ($)</label>
+                                    <input type="text" name="amount" class="form-control"
+                                        value="<?php echo $safeAmount; ?>" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Reference</label>
+                                    <input type="text" name="reference" class="form-control"
+                                        value="<?php echo $safeReference; ?>" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Description</label>
+                                    <input type="text" name="description" class="form-control"
+                                        value="<?php echo $safeDescription; ?>" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="status">Status</label>
+                                    <select id="status" name="status" class="form-select" required>
+                                        <option value="Pending" <?php if ($currentStatus === 'Pending') echo 'selected'; ?>>Pending</option>
+                                        <option value="Approved" <?php if ($currentStatus === 'Approved') echo 'selected'; ?>>Approved</option>
+                                        <option value="Rejected" <?php if ($currentStatus === 'Rejected') echo 'selected'; ?>>Rejected</option>
+                                    </select>
+                                </div>
+
+                                <div class="d-flex justify-content-center flex-wrap mt-4" style="gap: 12px;">
+                                    <button type="submit" class="btn btn-gca-save">Save Changes</button>
+                                    <a href="withdrawals" class="btn btn-gca-cancel">Cancel</a>
+                                </div>
+                            </form>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Wallet Type</label>
-                            <input type="text" name="wallet_type" class="form-control"
-                                value="<?php echo htmlspecialchars($withdrawal['wallet_type']); ?>"readonly>
+                        <div class="row mt-5">
+                            <div class="col-md-12">
+                                <div class="copyright">
+                                    &copy; <?php echo date('Y'); ?> <strong>Globe Capital Assets</strong>. All rights reserved.
+                                </div>
+                            </div>
                         </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Amount ($) </label>
-                            <input type="text" name="amount" class="form-control"
-                                value="<?php echo htmlspecialchars($withdrawal['amount']); ?>" readonly>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Reference</label>
-                            <input type="text" name="reference" class="form-control"
-                                value="<?php echo htmlspecialchars($withdrawal['reference']); ?>" readonly>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Description</label>
-                            <input type="text" name="description" class="form-control"
-                                value="<?php echo htmlspecialchars($withdrawal['description']); ?>" readonly>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Status</label>
-                            <select name="status" class="form-select status" required>
-                                <option value="Pending" <?php if ($withdrawal['status'] == 'Pending')
-                                    echo 'selected'; ?>>Pending</option>
-                                <option value="Approved" <?php if ($withdrawal['status'] == 'Approved')
-                                    echo 'selected'; ?>>Approved</option>
-                                <option value="Rejected" <?php if ($withdrawal['status'] == 'Rejected')
-                                    echo 'selected'; ?>>Rejected</option>
-                            </select>
-                        </div>
-
-                        <div class="text-center">
-                            <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold me-2">Save
-                                Changes</button>
-                            <a href="withdrawals" class="btn btn-outline-secondary px-4 py-2">Cancel</a>
-                        </div>
-                    </form>
+                    </div>
                 </div>
-
             </div>
+            <!-- END MAIN CONTENT-->
         </div>
-        <!-- END MAIN CONTENT-->
         <!-- END PAGE CONTAINER-->
-    </div>
-
     </div>
 
     <!-- Jquery JS-->
@@ -354,20 +604,16 @@ if (!$withdrawal) {
     <script src="vendor/bootstrap-4.1/popper.min.js"></script>
     <script src="vendor/bootstrap-4.1/bootstrap.min.js"></script>
     <!-- Vendor JS       -->
-    <script src="vendor/slick/slick.min.js">
-    </script>
+    <script src="vendor/slick/slick.min.js"></script>
     <script src="vendor/wow/wow.min.js"></script>
     <script src="vendor/animsition/animsition.min.js"></script>
-    <script src="vendor/bootstrap-progressbar/bootstrap-progressbar.min.js">
-    </script>
+    <script src="vendor/bootstrap-progressbar/bootstrap-progressbar.min.js"></script>
     <script src="vendor/counter-up/jquery.waypoints.min.js"></script>
-    <script src="vendor/counter-up/jquery.counterup.min.js">
-    </script>
+    <script src="vendor/counter-up/jquery.counterup.min.js"></script>
     <script src="vendor/circle-progress/circle-progress.min.js"></script>
     <script src="vendor/perfect-scrollbar/perfect-scrollbar.js"></script>
     <script src="vendor/chartjs/Chart.bundle.min.js"></script>
-    <script src="vendor/select2/select2.min.js">
-    </script>
+    <script src="vendor/select2/select2.min.js"></script>
 
     <!-- Main JS-->
     <script src="js/main.js"></script>
@@ -375,4 +621,3 @@ if (!$withdrawal) {
 </body>
 
 </html>
-<!-- end document-->

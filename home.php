@@ -818,14 +818,349 @@
 
       </div>
 
-      <p class="text-xs text-gray-500 text-center leading-6 mt-12 max-w-3xl mx-auto break-words">
+      <!-- <p class="text-xs text-gray-500 text-center leading-6 mt-12 max-w-3xl mx-auto break-words">
         These are illustrative strategy descriptions, not offers of guaranteed returns.
         Investment involves risk, including possible loss of principal. Actual products,
         eligibility, fees, terms and availability must be confirmed before publication.
-      </p>
+      </p> -->
 
     </div>
   </section>
+
+  <section id="mining-hardware" class="py-20 md:py-28 bg-[#080808] text-[#f8f5ec]">
+    <div class="max-w-6xl mx-auto px-6">
+
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="text-xs uppercase tracking-[0.25em] text-[#E9D49A]">Hardware Allocation</span>
+        <h2 class="font-serif text-3xl md:text-5xl mt-3 text-[#fffaf0]">
+          Mining <span class="italic text-[#E9D49A]">Equipment</span>
+        </h2>
+        <p class="text-sm text-[#b6ad99] mt-3 leading-7">
+          Select a dedicated mining unit to power your portfolio—every allocation is structured to generate profits based on the hardware and plan you choose.
+        </p>
+      </div>
+
+      <!-- 2x2 Hardware Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+        <!-- 1. BITMAIN MINER -->
+        <article class="gca-miner-card flex flex-col justify-between rounded-2xl p-6">
+          <div>
+            <div class="gca-miner-media rounded-xl overflow-hidden mb-5 flex items-center justify-center h-60 p-3">
+              <img src="./assets/img/bitmain.jpg" alt="Bitmain Miner" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
+            </div>
+            <h3 class="text-center text-base md:text-lg font-bold tracking-wider uppercase text-[#fffaf0]">
+              BITMAIN MINER
+            </h3>
+            <p class="text-center text-xs md:text-sm text-[#b6ad99] mt-3 leading-6">
+              Bitmain miners have different power consumption levels, typically measured in watts (W). The power consumption varies depending on the model and the efficiency of the mining chips used.
+            </p>
+          </div>
+          <div class="text-center mt-6">
+            <div class="text-sm font-bold tracking-wider uppercase text-[#E9D49A] mb-3">
+              PRICE: $7500
+            </div>
+            <button type="button"
+              onclick="openMinerModal('BITMAIN MINER', 7500)"
+              class="gca-buy-btn inline-flex items-center justify-center px-6 py-2 text-xs font-bold uppercase tracking-widest rounded-md">
+              BUY
+            </button>
+          </div>
+        </article>
+
+        <!-- 2. GPU MINER -->
+        <article class="gca-miner-card flex flex-col justify-between rounded-2xl p-6">
+          <div>
+            <div class="gca-miner-media rounded-xl overflow-hidden mb-5 flex items-center justify-center h-60 p-3">
+              <img src="./assets/img/Gpu-miner.jpeg" alt="GPU Miner" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
+            </div>
+            <h3 class="text-center text-base md:text-lg font-bold tracking-wider uppercase text-[#fffaf0]">
+              GPU MINER
+            </h3>
+            <p class="text-center text-xs md:text-sm text-[#b6ad99] mt-3 leading-6">
+              GPU miners are equipped with multiple high-performance GPUs that are specifically designed for parallel processing and optimized for mining cryptocurrencies.
+            </p>
+          </div>
+          <div class="text-center mt-6">
+            <div class="text-sm font-bold tracking-wider uppercase text-[#E9D49A] mb-3">
+              PRICE: $5750
+            </div>
+            <button type="button"
+              onclick="openMinerModal('GPU MINER', 5750)"
+              class="gca-buy-btn inline-flex items-center justify-center px-6 py-2 text-xs font-bold uppercase tracking-widest rounded-md">
+              BUY
+            </button>
+          </div>
+        </article>
+
+        <!-- 3. AVALON MINER -->
+        <article class="gca-miner-card flex flex-col justify-between rounded-2xl p-6">
+          <div>
+            <div class="gca-miner-media rounded-xl overflow-hidden mb-5 flex items-center justify-center h-60 p-3">
+              <img src="./assets/img/avalon-miner.jpg" alt="Avalon Miner" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
+            </div>
+            <h3 class="text-center text-base md:text-lg font-bold tracking-wider uppercase text-[#fffaf0]">
+              AVALON MINER
+            </h3>
+            <p class="text-center text-xs md:text-sm text-[#b6ad99] mt-3 leading-6">
+              Avalon miners are designed to mine specific cryptocurrencies based on their supported mining algorithms. They primarily focus on SHA-256 algorithm for Bitcoin mining, but there are also models available for other algorithms like Ethash or Scrypt.
+            </p>
+          </div>
+          <div class="text-center mt-6">
+            <div class="text-sm font-bold tracking-wider uppercase text-[#E9D49A] mb-3">
+              PRICE: $9000
+            </div>
+            <button type="button"
+              onclick="openMinerModal('AVALON MINER', 9000)"
+              class="gca-buy-btn inline-flex items-center justify-center px-6 py-2 text-xs font-bold uppercase tracking-widest rounded-md">
+              BUY
+            </button>
+          </div>
+        </article>
+
+        <!-- 4. ANT MINER -->
+        <article class="gca-miner-card flex flex-col justify-between rounded-2xl p-6">
+          <div>
+            <div class="gca-miner-media rounded-xl overflow-hidden mb-5 flex items-center justify-center h-60 p-3">
+              <img src="./assets/img/antminerr.jpg" alt="Ant Miner" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
+            </div>
+            <h3 class="text-center text-base md:text-lg font-bold tracking-wider uppercase text-[#fffaf0]">
+              ANT MINER
+            </h3>
+            <p class="text-center text-xs md:text-sm text-[#b6ad99] mt-3 leading-6">
+              Antminer models typically have a high hashrate, ranging from a few terahashes per second (TH/s) to several petahashes per second (PH/s). The hashrate determines the mining power and efficiency of the device.
+            </p>
+          </div>
+          <div class="text-center mt-6">
+            <div class="text-sm font-bold tracking-wider uppercase text-[#E9D49A] mb-3">
+              PRICE: $6500
+            </div>
+            <button type="button"
+              onclick="openMinerModal('ANT MINER', 6500)"
+              class="gca-buy-btn inline-flex items-center justify-center px-6 py-2 text-xs font-bold uppercase tracking-widest rounded-md">
+              BUY
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Modal -->
+  <div id="gcaMinerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="gca-miner-card w-full max-w-md rounded-2xl p-6 relative">
+      <button type="button" onclick="closeMinerModal()" aria-label="Close"
+        class="absolute top-4 right-4 text-[#b6ad99] hover:text-[#E9D49A] text-xl leading-none">
+        &times;
+      </button>
+      <span class="text-[11px] uppercase tracking-[0.2em] text-[#E9D49A]">Hardware Order</span>
+      <h4 id="gcaModalTitle" class="text-lg font-bold uppercase text-[#fffaf0] mt-1"></h4>
+      <p id="gcaModalPrice" class="text-sm font-semibold text-[#E9D49A] mt-1 mb-5"></p>
+
+      <form action="proc_buy_miner.php" method="POST" class="space-y-4">
+        <input type="hidden" id="gcaMinerNameInput" name="miner_name">
+        <input type="hidden" id="gcaMinerPriceInput" name="miner_price">
+        <input type="hidden" id="gcaWalletAddressInput" name="wallet_address" value="bc1qrzdnsecuv6j5yxapf2d879rt05hd52zltghc8n">
+
+        <div>
+          <label class="block text-xs font-semibold text-[#e9dfc8] mb-1">Quantity</label>
+          <input type="number" id="gcaQuantityInput" name="quantity" min="1" value="1" required
+            class="w-full rounded-xl bg-[#080808]/90 border border-[#D6B56D]/30 px-3.5 py-2 text-sm text-[#fffaf0] focus:outline-none focus:border-[#E9D49A]">
+        </div>
+
+        <div>
+          <label for="gcaPaymentCurrency" class="block text-xs font-semibold text-[#e9dfc8] mb-1">Payment Currency</label>
+          <select id="gcaPaymentCurrency" name="payment_method" onchange="updateMinerWalletAddress()" required
+            class="w-full rounded-xl bg-[#080808]/90 border border-[#D6B56D]/30 px-3.5 py-2 text-sm text-[#fffaf0] focus:outline-none focus:border-[#E9D49A]">
+            <option value="Bitcoin">Bitcoin (BTC)</option>
+            <option value="USDT">USDT (Tether)</option>
+            <option value="Ethereum">Ethereum (ETH)</option>
+          </select>
+        </div>
+
+        <!-- Dynamic Crypto Payment Address Box -->
+        <div id="gcaWalletBox" class="rounded-xl p-3.5 bg-[#090806]/90 border border-[#D6B56D]/30 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="gcaWalletLabel" class="text-[11px] font-bold uppercase tracking-wider text-[#E9D49A]">
+              Bitcoin (BTC) Payment Address
+            </span>
+            <button type="button" id="gcaCopyWalletBtn" onclick="copyMinerWalletAddress()"
+              class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider rounded-md bg-[#E9D49A]/15 text-[#E9D49A] border border-[#D6B56D]/40 hover:bg-[#E9D49A]/25 transition">
+              Copy Address
+            </button>
+          </div>
+          <div id="gcaWalletAddressText"
+            class="font-mono text-xs text-[#fffaf0] bg-black/60 border border-[#D6B56D]/20 rounded-lg px-3 py-2 break-all select-all">
+            bc1qrzdnsecuv6j5yxapf2d879rt05hd52zltghc8n
+          </div>
+          <p id="gcaWalletHelper" class="text-[11px] text-[#b6ad99] leading-5">
+            Send your payment to this Bitcoin (BTC) address, then click Confirm Order to log your hardware allocation.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeMinerModal()"
+            class="px-4 py-2 text-xs font-semibold rounded-lg border border-[#D6B56D]/30 text-[#e9dfc8] hover:bg-[#D6B56D]/10">
+            Cancel
+          </button>
+          <button type="submit" class="gca-buy-btn px-5 py-2 text-xs font-bold uppercase tracking-wider rounded-lg">
+            Confirm Order
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <style>
+    .gca-miner-card {
+      position: relative;
+      background: linear-gradient(145deg, rgba(25, 22, 15, 0.92), rgba(12, 12, 11, 0.96));
+      border: 1px solid rgba(214, 181, 109, 0.26);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 180, 0.08);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .gca-miner-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16%;
+      width: 68%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(233, 212, 154, 0.7), transparent);
+      pointer-events: none;
+    }
+
+    .gca-miner-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(233, 212, 154, 0.55);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.75), 0 0 24px rgba(214, 181, 109, 0.14);
+    }
+
+    .gca-miner-media {
+      background: linear-gradient(180deg, rgba(16, 14, 10, 0.95), rgba(9, 8, 6, 0.98));
+      border: 1px solid rgba(214, 181, 109, 0.18);
+    }
+
+    .gca-miner-media img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .gca-buy-btn {
+      background: linear-gradient(135deg, #E9D49A 0%, #D6B56D 55%, #A8873E 100%);
+      color: #090806;
+      border: 1px solid rgba(233, 212, 154, 0.75);
+      transition: filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gca-buy-btn:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 0 18px rgba(214, 181, 109, 0.35);
+    }
+  </style>
+
+  <script>
+    const GCA_MINER_WALLETS = {
+      Bitcoin: {
+        label: 'Bitcoin (BTC) Payment Address',
+        address: 'bc1qrzdnsecuv6j5yxapf2d879rt05hd52zltghc8n',
+        helper: 'Copy and send your payment to this Bitcoin (BTC) address, then click Confirm Order.'
+      },
+      USDT: {
+        label: 'USDT (Tether) Payment Address',
+        address: 'TQGoQYn54VzUgB8RumRMuLnyAisS31yoqW',
+        helper: 'Copy and send your payment to this USDT address, then click Confirm Order.'
+      },
+      Ethereum: {
+        label: 'Ethereum (ETH) Payment Address',
+        address: '0xd201F741769d742b52bCAc919b700DF6e692a380',
+        helper: 'Copy and send your payment to this Ethereum (ETH) address, then click Confirm Order.'
+      }
+    };
+
+    function updateMinerWalletAddress() {
+      const currencySelect = document.getElementById('gcaPaymentCurrency');
+      const selected = currencySelect ? currencySelect.value : 'Bitcoin';
+      const info = GCA_MINER_WALLETS[selected] || GCA_MINER_WALLETS.Bitcoin;
+
+      document.getElementById('gcaWalletLabel').textContent = info.label;
+      document.getElementById('gcaWalletAddressText').textContent = info.address;
+      document.getElementById('gcaWalletHelper').textContent = info.helper;
+      document.getElementById('gcaWalletAddressInput').value = info.address;
+
+      const copyBtn = document.getElementById('gcaCopyWalletBtn');
+      if (copyBtn) {
+        copyBtn.textContent = 'Copy Address';
+      }
+    }
+
+    function copyMinerWalletAddress() {
+      const address = document.getElementById('gcaWalletAddressText')?.textContent?.trim() || '';
+      const copyBtn = document.getElementById('gcaCopyWalletBtn');
+      if (!address) return;
+
+      const onCopied = () => {
+        if (!copyBtn) return;
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy Address';
+        }, 1800);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(address).then(onCopied).catch(() => fallbackCopy(address, onCopied));
+      } else {
+        fallbackCopy(address, onCopied);
+      }
+    }
+
+    function fallbackCopy(text, callback) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        if (callback) callback();
+      } catch (err) {
+        // Ignore if blocked
+      }
+      document.body.removeChild(temp);
+    }
+
+    function openMinerModal(name, price) {
+      const modal = document.getElementById('gcaMinerModal');
+      document.getElementById('gcaModalTitle').textContent = name;
+      document.getElementById('gcaModalPrice').textContent = 'Price: $' + Number(price).toLocaleString();
+      document.getElementById('gcaMinerNameInput').value = name;
+      document.getElementById('gcaMinerPriceInput').value = price;
+      document.getElementById('gcaQuantityInput').value = 1;
+      document.getElementById('gcaPaymentCurrency').value = 'Bitcoin';
+      updateMinerWalletAddress();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMinerModal() {
+      const modal = document.getElementById('gcaMinerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('gcaMinerModal')?.addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeMinerModal();
+      }
+    });
+  </script>
 
   <!-- RISK DISCLOSURE -->
   <section class="py-20 bg-dark">
@@ -837,13 +1172,13 @@
         </div>
 
         <div>
-          <h3 class="font-serif text-2xl md:text-3xl mb-4">Understanding Investment Risk</h3>
+          <h3 class="font-serif text-2xl md:text-3xl mb-4">How Your Investments Earn Profits</h3>
           <p class="text-gray-400 text-sm leading-8">
-            Investments in financial markets and digital assets can be volatile and may
-            result in partial or total loss of capital. Past performance does not guarantee
-            future results. Any investment decision should be made after considering your
-            financial circumstances, objectives and risk tolerance. Nothing on this website
-            constitutes a guarantee of returns or personalised financial advice.
+            Any investment you make on Globe Capital Assets is structured to generate profits
+            based on the plan, amount, and cycle you choose. Whether you start with a smaller
+            allocation or build into higher tiers, your earnings scale with your selected
+            option and schedule. Choose the plan that fits your goals and track your profits
+            clearly as your portfolio grows.
           </p>
         </div>
       </div>
@@ -1083,49 +1418,52 @@
           </button>
           <div class="faq-answer">
             <p class="text-gray-400 text-sm leading-7 pt-5">
-              Globe Capital Assets is presented as an investment-focused brand.
-              Please refer to its verified company information and applicable
-              regulatory disclosures for its actual services and operating status.
+              Globe Capital Assets is an investment platform built to help you grow
+              your funds through structured plans and cycles. Any investment you make
+              is designed to provide profits scaled to the plan and amount you choose.
             </p>
           </div>
         </div>
 
         <div class="faq-item glass rounded-2xl p-6 reveal">
           <button class="faq-question flex justify-between items-center w-full text-left gap-5">
-            <span class="font-medium">Are investment returns guaranteed?</span>
+            <span class="font-medium">How do profits work on my investments?</span>
             <span class="faq-icon text-gold text-2xl">+</span>
           </button>
           <div class="faq-answer">
             <p class="text-gray-400 text-sm leading-7 pt-5">
-              No. Investment returns are not guaranteed. Financial markets involve
-              risk and investors may lose some or all of their invested capital.
+              Every plan is set up so your investments generate profits based on what
+              you put in, the plan you select, and the cycle length. Larger allocations
+              and longer cycles naturally produce higher profit figures according to
+              each plan's terms.
             </p>
           </div>
         </div>
 
         <div class="faq-item glass rounded-2xl p-6 reveal">
           <button class="faq-question flex justify-between items-center w-full text-left gap-5">
-            <span class="font-medium">How do I learn more about an investment strategy?</span>
+            <span class="font-medium">How do I choose the right plan or strategy?</span>
             <span class="faq-icon text-gold text-2xl">+</span>
           </button>
           <div class="faq-answer">
             <p class="text-gray-400 text-sm leading-7 pt-5">
-              You can contact the company to request verified product information,
-              including eligibility requirements, costs, risks and applicable terms.
+              Review the available investment tiers to compare minimum and maximum
+              amounts, profit rates, and cycle durations. Pick the plan that fits
+              your budget and goals, or reach out to our support team for guidance.
             </p>
           </div>
         </div>
 
         <div class="faq-item glass rounded-2xl p-6 reveal">
           <button class="faq-question flex justify-between items-center w-full text-left gap-5">
-            <span class="font-medium">Can I withdraw my investment at any time?</span>
+            <span class="font-medium">How do withdrawals and earnings payouts work?</span>
             <span class="faq-icon text-gold text-2xl">+</span>
           </button>
           <div class="faq-answer">
             <p class="text-gray-400 text-sm leading-7 pt-5">
-              Withdrawal rights depend on the actual product terms, liquidity,
-              applicable restrictions and any relevant fees. Confirm these details
-              before committing funds.
+              You can track your deposits, profits, and available balance directly
+              from your account dashboard. Withdrawal requests are processed according
+              to your selected plan's cycle terms and account verification status.
             </p>
           </div>
         </div>

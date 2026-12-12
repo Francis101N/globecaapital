@@ -331,6 +331,23 @@ $safeAdminEmail = htmlspecialchars((string)($_SESSION['admin_email'] ?? ''), ENT
                             </a>
                         </li>
                         <li>
+                            <a href="miner_orders" style="display: inline-flex; align-items: center; gap: 10px;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E9D49A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;">
+                                    <rect x="7" y="7" width="10" height="10" rx="2"></rect>
+                                    <rect x="10" y="10" width="4" height="4"></rect>
+                                    <path d="M9 2v3"></path>
+                                    <path d="M15 2v3"></path>
+                                    <path d="M9 19v3"></path>
+                                    <path d="M15 19v3"></path>
+                                    <path d="M2 9h3"></path>
+                                    <path d="M2 15h3"></path>
+                                    <path d="M19 9h3"></path>
+                                    <path d="M19 15h3"></path>
+                                </svg>
+                                <span>Miners Orders</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="update_account">
                                 <i class="far fa-check-square"></i>Update Account</a>
                         </li>
@@ -381,9 +398,27 @@ $safeAdminEmail = htmlspecialchars((string)($_SESSION['admin_email'] ?? ''), ENT
                                 <i class="fas fa-arrow-up text-danger mr-2"></i>Withdrawals
                             </a>
                         </li>
+
                         <li>
                             <a href="transactions">
                                 <i class="fas fa-exchange-alt mr-2" style="color: #E9D49A;"></i>Transactions
+                            </a>
+                        </li>
+                        <li>
+                            <a href="miner_orders" style="display: inline-flex; align-items: center; gap: 10px;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E9D49A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;">
+                                    <rect x="7" y="7" width="10" height="10" rx="2"></rect>
+                                    <rect x="10" y="10" width="4" height="4"></rect>
+                                    <path d="M9 2v3"></path>
+                                    <path d="M15 2v3"></path>
+                                    <path d="M9 19v3"></path>
+                                    <path d="M15 19v3"></path>
+                                    <path d="M2 9h3"></path>
+                                    <path d="M2 15h3"></path>
+                                    <path d="M19 9h3"></path>
+                                    <path d="M19 15h3"></path>
+                                </svg>
+                                <span>Miners Orders</span>
                             </a>
                         </li>
                         <li>

@@ -1,3 +1,25 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+  session_set_cookie_params([
+    'lifetime' => 0,
+    'path'     => '/',
+    'httponly' => true,
+    'samesite' => 'Lax',
+  ]);
+  session_start();
+}
+
+$hasMinerSession = (
+  !empty($_SESSION['account_user']) ||
+  !empty($_SESSION['account_id']) ||
+  !empty($_SESSION['username']) ||
+  !empty($_SESSION['user']) ||
+  !empty($_SESSION['client_email']) ||
+  !empty($_SESSION['email']) ||
+  !empty($_SESSION['user_id']) ||
+  !empty($_SESSION['id'])
+);
+?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 
@@ -967,7 +989,7 @@
         <div>
           <label class="block text-xs font-semibold text-[#e9dfc8] mb-1">Quantity</label>
           <input type="number" id="gcaQuantityInput" name="quantity" min="1" value="1" required
-            class="w-full rounded-xl bg-[#080808]/90 border border-[#D6B56D]/30 px-3.5 py-2 text-sm text-[#fffaf0] focus:outline-none focus:border-[#E9D49A]">
+            class="w-full rounded-xl bg-[#080808]/90 border border-[#D6B56D]/30 px-3.5 py-2 text-sm text-[#fffaf0] focus:outline-none focus:border-[#E9D49A]" readonly>
         </div>
 
         <div>
@@ -996,7 +1018,7 @@
             bc1qrzdnsecuv6j5yxapf2d879rt05hd52zltghc8n
           </div>
           <p id="gcaWalletHelper" class="text-[11px] text-[#b6ad99] leading-5">
-            Send your payment to this Bitcoin (BTC) address, then click Confirm Order to log your hardware allocation.
+            Copy and send your payment to this Bitcoin (BTC) address, then click Confirm Order to log your hardware allocation.
           </p>
         </div>
 
@@ -1065,6 +1087,9 @@
   </style>
 
   <script>
+    const GCA_IS_LOGGED_IN = <?php echo json_encode($hasMinerSession); ?>;
+    const GCA_LOGIN_URL = './account/index.php?error=login_required';
+
     const GCA_MINER_WALLETS = {
       Bitcoin: {
         label: 'Bitcoin (BTC) Payment Address',
@@ -1137,6 +1162,12 @@
     }
 
     function openMinerModal(name, price) {
+      if (!GCA_IS_LOGGED_IN) {
+        alert('Login first to place purchase on Globe Capital Assets.');
+        window.location.href = GCA_LOGIN_URL;
+        return;
+      }
+
       const modal = document.getElementById('gcaMinerModal');
       document.getElementById('gcaModalTitle').textContent = name;
       document.getElementById('gcaModalPrice').textContent = 'Price: $' + Number(price).toLocaleString();

@@ -28,23 +28,29 @@ function notifyAndRedirect(string $message, string $redirectUrl, bool $useHistor
     exit;
 }
 
-$fallbackRedirect = !empty($_SERVER['HTTP_REFERER']) ? (string)$_SERVER['HTTP_REFERER'] : 'index.php';
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    notifyAndRedirect(
-        "Please submit the hardware order form so we can process your miner allocation.",
-        $fallbackRedirect
-    );
+$loginRedirectUrl = "./account/index.php?error=login_required";
+if (!file_exists($loginRedirectUrl) && file_exists("./account/index")) {
+    $loginRedirectUrl = "./account/index";
 }
+
+$fallbackRedirect = !empty($_SERVER['HTTP_REFERER']) ? (string)$_SERVER['HTTP_REFERER'] : 'index.php';
 
 // Support both client account session and user session keys
 $username = trim((string)($_SESSION['account_user'] ?? $_SESSION['username'] ?? $_SESSION['user'] ?? ''));
 $accountId = trim((string)($_SESSION['account_id'] ?? ''));
 
+// Block any unauthenticated access or purchase attempt
 if ($username === '' && $accountId === '') {
     notifyAndRedirect(
-        "Your session has expired. Please log in again to complete your hardware order.",
-        "../../account/index.php?error=session_expired"
+        "Login first to place purchase on Globe Capital Assets.",
+        $loginRedirectUrl
+    );
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    notifyAndRedirect(
+        "Please select a mining unit and submit the hardware order form to place your purchase.",
+        $fallbackRedirect
     );
 }
 
@@ -69,7 +75,7 @@ $postedWallet = trim((string)($_POST['wallet_address'] ?? ''));
 
 if (!array_key_exists($minerNameRaw, $minerCatalog)) {
     notifyAndRedirect(
-        "Error: Please select a valid mining hardware unit before confirming your order.",
+        "Error: Please select a valid mining hardware unit before confirming your purchase.",
         $fallbackRedirect,
         true
     );

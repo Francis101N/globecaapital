@@ -24,9 +24,9 @@
                  <a href="#services" class="hover:text-gold transition">Services</a>
                  <a href="#approach" class="hover:text-gold transition">Our Approach</a>
                  <a href="#investment-plans" class="hover:text-gold transition">Investment Plans</a>
-                 <a href="faq.php" class="hover:text-gold transition">FAQs</a>
-                 <a href="privacy-policy.php" class="hover:text-gold">Privacy Policy</a>
-                 <a href="terms-and-conditions.php" class="hover:text-gold">Terms & Conditions</a>
+                 <a href="faq" class="hover:text-gold transition">FAQs</a>
+                 <a href="privacy-policy" class="hover:text-gold">Privacy Policy</a>
+                 <a href="terms-and-conditions" class="hover:text-gold">Terms & Conditions</a>
               </div>
            </div>
 

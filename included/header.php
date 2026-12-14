@@ -223,7 +223,7 @@
     <div class="glass gold-border rounded-full px-5 md:px-7 py-3 flex items-center justify-between">
 
       <!-- Logo -->
-      <a href="home.php" class="flex items-center gap-3 shrink-0">
+      <a href="home" class="flex items-center gap-3 shrink-0">
         <img
           src="./assets/img/new-logo.png"
           alt="Globe Capital Assets"
@@ -233,19 +233,19 @@
       <!-- Desktop Navigation -->
       <nav class="desktop-navigation hidden items-center gap-5 lg:gap-7" aria-label="Primary Navigation">
 
-        <a href="home.php" class="nav-link text-sm">Home</a>
+        <a href="home" class="nav-link text-sm">Home</a>
 
-        <a href="about.php" class="nav-link text-sm">About Us</a>
+        <a href="about" class="nav-link text-sm">About Us</a>
 
-        <a href="chart.php" class="nav-link text-sm">Live Charts</a>
+        <a href="chart" class="nav-link text-sm">Live Charts</a>
 
         <!-- <a href="approach.php" class="nav-link text-sm">Our Approach</a> -->
 
-        <a href="investment-plans.php" class="nav-link text-sm">
+        <a href="investment-plans" class="nav-link text-sm">
           Investment Plans
         </a>
 
-        <a href="contact-us.php" class="nav-link text-sm">Contact Us</a>
+        <a href="contact-us" class="nav-link text-sm">Contact Us</a>
 
       </nav>
 
@@ -281,17 +281,17 @@
 
       <nav class="flex flex-col" aria-label="Mobile Navigation">
 
-        <a href="home.php">
+        <a href="home">
           <span>Home</span>
           <i class="ri-arrow-right-up-line"></i>
         </a>
 
-        <a href="about.php">
+        <a href="about">
           <span>About Us</span>
           <i class="ri-arrow-right-up-line"></i>
         </a>
 
-        <a href="chart.php">
+        <a href="chart">
           <span>Live Charts</span>
           <i class="ri-arrow-right-up-line"></i>
         </a>
@@ -301,12 +301,12 @@
           <i class="ri-arrow-right-up-line"></i>
         </a> -->
 
-        <a href="investment-plans.php">
+        <a href="investment-plans">
           <span>Investment Plans</span>
           <i class="ri-arrow-right-up-line"></i>
         </a>
 
-        <a href="contact-us.php">
+        <a href="contact-us">
           <span>Contact Us</span>
           <i class="ri-arrow-right-up-line"></i>
         </a>

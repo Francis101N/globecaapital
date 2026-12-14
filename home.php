@@ -288,8 +288,7 @@ $hasMinerSession = (
           </h1>
 
           <p class="text-gray-300 text-base md:text-lg leading-8 max-w-2xl mb-10">
-            Explore a considered approach to investing, built around research,
-            disciplined decision-making and a long-term view of global markets.
+            Discover a thoughtful approach to financial growth, guided by informed perspectives, strategic decisions and a long-term understanding of global market opportunities.
           </p>
 
           <div class="flex flex-wrap gap-4">
@@ -304,15 +303,15 @@ $hasMinerSession = (
           <div class="mt-16 flex items-center gap-10 border-t border-white/15 pt-7 max-w-xl">
             <div>
               <p class="text-gold font-serif text-2xl">01</p>
-              <p class="text-gray-400 text-xs mt-1">Strategic Thinking</p>
+              <p class="text-gray-400 text-xs mt-1">Informed Decisions</p>
             </div>
             <div>
               <p class="text-gold font-serif text-2xl">02</p>
-              <p class="text-gray-400 text-xs mt-1">Risk Awareness</p>
+              <p class="text-gray-400 text-xs mt-1">Measured Approach</p>
             </div>
             <div>
               <p class="text-gold font-serif text-2xl">03</p>
-              <p class="text-gray-400 text-xs mt-1">Global Perspective</p>
+              <p class="text-gray-400 text-xs mt-1">Long-Term Vision</p>
             </div>
           </div>
         </div>

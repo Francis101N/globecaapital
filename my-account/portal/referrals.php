@@ -341,6 +341,8 @@ $referralUrl = $scheme . '://' . $host . '/account/register?ref=' . rawurlencode
 </head>
 
 <body>
+  <?php include('messages.php'); ?>
+  
   <!-- Layout wrapper -->
   <div class="layout-wrapper layout-content-navbar">
     <div class="layout-container">

@@ -115,7 +115,7 @@ if ($msgStmt) {
                     Messages &amp; Direct Support
                 </h1>
             </div>
-            <a href="dashboard.php" class="px-4 py-2 rounded-full text-xs font-semibold border border-[#D6B56D]/40 text-[#E9D49A] hover:bg-[#D6B56D]/10">
+            <a href="http://localhost/globecapital/my-account/portal/index" class="px-4 py-2 rounded-full text-xs font-semibold border border-[#D6B56D]/40 text-[#E9D49A] hover:bg-[#D6B56D]/10">
                 &larr; Back to Dashboard
             </a>
         </div>

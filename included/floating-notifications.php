@@ -456,18 +456,46 @@ $activeClientAccountId = trim((string)($_SESSION['account_id'] ?? ''));
 $isClientLoggedIn = ($activeClientUsername !== '' || $activeClientAccountId !== '');
 
 $unreadAdminMsgs = 0;
-if ($isClientLoggedIn && $activeClientUsername !== '' && isset($conn)) {
-    $badgeStmt = $conn->prepare(
-        "SELECT COUNT(*) AS cnt FROM client_messages WHERE username = ? AND sender_role = 'admin' AND is_read = 0"
-    );
-    if ($badgeStmt) {
-        $badgeStmt->bind_param("s", $activeClientUsername);
-        $badgeStmt->execute();
-        $badgeRes = $badgeStmt->get_result();
-        if ($badgeRow = $badgeRes->fetch_assoc()) {
-            $unreadAdminMsgs = (int)($badgeRow['cnt'] ?? 0);
+if ($isClientLoggedIn && isset($conn)) {
+    if ($activeClientUsername !== '' && $activeClientAccountId !== '') {
+        $badgeStmt = $conn->prepare(
+            "SELECT COUNT(*) AS cnt FROM client_messages WHERE (username = ? OR account_id = ?) AND sender_role = 'admin' AND is_read = 0"
+        );
+        if ($badgeStmt) {
+            $badgeStmt->bind_param("ss", $activeClientUsername, $activeClientAccountId);
+            $badgeStmt->execute();
+            $badgeRes = $badgeStmt->get_result();
+            if ($badgeRow = $badgeRes->fetch_assoc()) {
+                $unreadAdminMsgs = (int)($badgeRow['cnt'] ?? 0);
+            }
+            $badgeStmt->close();
         }
-        $badgeStmt->close();
+    } elseif ($activeClientUsername !== '') {
+        $badgeStmt = $conn->prepare(
+            "SELECT COUNT(*) AS cnt FROM client_messages WHERE username = ? AND sender_role = 'admin' AND is_read = 0"
+        );
+        if ($badgeStmt) {
+            $badgeStmt->bind_param("s", $activeClientUsername);
+            $badgeStmt->execute();
+            $badgeRes = $badgeStmt->get_result();
+            if ($badgeRow = $badgeRes->fetch_assoc()) {
+                $unreadAdminMsgs = (int)($badgeRow['cnt'] ?? 0);
+            }
+            $badgeStmt->close();
+        }
+    } elseif ($activeClientAccountId !== '') {
+        $badgeStmt = $conn->prepare(
+            "SELECT COUNT(*) AS cnt FROM client_messages WHERE account_id = ? AND sender_role = 'admin' AND is_read = 0"
+        );
+        if ($badgeStmt) {
+            $badgeStmt->bind_param("s", $activeClientAccountId);
+            $badgeStmt->execute();
+            $badgeRes = $badgeStmt->get_result();
+            if ($badgeRow = $badgeRes->fetch_assoc()) {
+                $unreadAdminMsgs = (int)($badgeRow['cnt'] ?? 0);
+            }
+            $badgeStmt->close();
+        }
     }
 }
 
@@ -552,7 +580,7 @@ $isMessagesActive = (basename((string)($_SERVER['PHP_SELF'] ?? '')) === 'message
         display: inline-flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
         padding: 11px 18px;
         border-radius: 50px;
         text-decoration: none !important;
@@ -580,7 +608,7 @@ $isMessagesActive = (basename((string)($_SERVER['PHP_SELF'] ?? '')) === 'message
     .gca-nav-msg-left {
         display: inline-flex;
         align-items: center;
-        gap: 9px;
+        gap: 8px;
     }
 
     .gca-nav-msg-icon {
@@ -604,19 +632,13 @@ $isMessagesActive = (basename((string)($_SERVER['PHP_SELF'] ?? '')) === 'message
         height: 21px;
         padding: 0 6px;
         border-radius: 999px;
-        background: linear-gradient(135deg, #E9D49A, #B99249);
-        color: #080808;
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: #ffffff;
+        border: 1px solid rgba(254, 202, 202, 0.55);
         font-size: 11px;
         font-weight: 800;
         line-height: 1;
-        box-shadow: 0 0 12px rgba(214, 181, 109, 0.35);
-    }
-
-    .gca-nav-msg-link:hover .gca-nav-msg-badge,
-    .gca-nav-msg-link.is-active .gca-nav-msg-badge {
-        background: #080808;
-        color: #E9D49A;
-        box-shadow: none;
+        box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
     }
 
     /* Customer Care */
@@ -723,10 +745,10 @@ $isMessagesActive = (basename((string)($_SERVER['PHP_SELF'] ?? '')) === 'message
                 <svg class="gca-nav-msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                 </svg>
-                <span>Messages</span>
+                <span>Message Admin</span>
             </span>
             <?php if ($isClientLoggedIn && $unreadAdminMsgs > 0): ?>
-                <span class="gca-nav-msg-badge"><?php echo $unreadAdminMsgs; ?></span>
+                <span class="gca-nav-msg-badge" title="<?php echo $unreadAdminMsgs; ?> unread message(s)"><?php echo $unreadAdminMsgs; ?></span>
             <?php endif; ?>
         </a>
 

@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $orderStmt->close();
     }
 
-    // Fetch client email, full name, and address from registration table
+    // Fetch client email, full name, and exact registration address
     $email = '';
     $deliveryAddress = '';
     $clientFullname = $username !== '' ? $username : ($accountId !== '' ? $accountId : 'Client');
@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $email_stmt->execute();
             $email_result = $email_stmt->get_result();
             if ($user = $email_result->fetch_assoc()) {
-                $email = (string)($user['email'] ?? '');
+                $email = trim((string)($user['email'] ?? ''));
                 $deliveryAddress = trim((string)($user['address'] ?? ''));
                 if ($username === '' && !empty($user['username'])) {
                     $username = (string)$user['username'];
@@ -124,11 +124,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $safeMethod = htmlspecialchars($payment_method, ENT_QUOTES, 'UTF-8');
             $safeWallet = htmlspecialchars($wallet_address, ENT_QUOTES, 'UTF-8');
             $safeStatus = htmlspecialchars($status, ENT_QUOTES, 'UTF-8');
-            $safeDeliveryAddress = htmlspecialchars(
-                $deliveryAddress !== '' ? $deliveryAddress : 'your registered profile / delivery address on file',
-                ENT_QUOTES,
-                'UTF-8'
-            );
+            $exactDeliveryText = $deliveryAddress !== '' ? $deliveryAddress : 'Not provided in profile';
+            $safeDeliveryAddress = htmlspecialchars($exactDeliveryText, ENT_QUOTES, 'UTF-8');
             $formattedTotal = number_format($total_amount, 2);
             $currentYear = date('Y');
 
@@ -142,12 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ? 'Your mining equipment order (<strong style="color:#E9D49A;">' . $safeReference . '</strong>) has been <strong style="color:#34d399;">approved</strong>. Your hardware will be delivered to <strong style="color:#fffaf0;">' . $safeDeliveryAddress . '</strong> soon, and every investment on Globe Capital Assets provides profits tailored to what you choose.'
                     : 'Your mining equipment order (<strong style="color:#E9D49A;">' . $safeReference . '</strong>) was <strong style="color:#fca5a5;">not approved</strong> during payment verification. Please contact our support team if you need assistance completing your hardware allocation.';
 
-                $deliveryRowHtml = $isApproved
-                    ? '<tr>
-                        <td style="padding:7px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Delivery Destination:</td>
-                        <td style="padding:7px 0;font-size:12px;font-weight:700;color:#34d399;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safeDeliveryAddress . '</td>
-                      </tr>'
-                    : '';
+                $deliveryColor = $isApproved ? '#34d399' : '#e9dfc8';
 
                 $mail = new PHPMailer();
                 try {
@@ -226,7 +218,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <td style="padding:7px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Total Payment:</td>
                                         <td style="padding:7px 0;font-size:13px;font-weight:700;color:#E9D49A;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">$' . $formattedTotal . '</td>
                                       </tr>
-                                      ' . $deliveryRowHtml . '
+                                      <tr>
+                                        <td style="padding:7px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Delivery Destination:</td>
+                                        <td style="padding:7px 0;font-size:12px;font-weight:700;color:' . $deliveryColor . ';text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safeDeliveryAddress . '</td>
+                                      </tr>
                                       <tr>
                                         <td style="padding:7px 0;font-size:13px;color:#b6ad99;border-bottom:1px solid rgba(214,181,109,0.12);">Payment Method:</td>
                                         <td style="padding:7px 0;font-size:13px;color:#e9dfc8;text-align:right;border-bottom:1px solid rgba(214,181,109,0.12);">' . $safeMethod . '</td>
@@ -280,3 +275,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header("Location: miner_orders");
     exit;
 }
+    

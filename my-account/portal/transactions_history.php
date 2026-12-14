@@ -154,7 +154,7 @@ $passportSrc = !empty($row['passport'])
       color: #b6ad99 !important;
     }
 
-    .bg-menu-theme .menu-item.active > .menu-link {
+    .bg-menu-theme .menu-item.active>.menu-link {
       color: #E9D49A !important;
       background: linear-gradient(90deg, rgba(214, 181, 109, 0.18), rgba(214, 181, 109, 0.03)) !important;
       border-right: 3px solid #D6B56D;
@@ -341,6 +341,8 @@ $passportSrc = !empty($row['passport'])
 </head>
 
 <body>
+  <?php include('messages.php'); ?>
+
   <!-- Layout wrapper -->
   <div class="layout-wrapper layout-content-navbar">
     <div class="layout-container">

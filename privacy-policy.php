@@ -1,3 +1,25 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
+
+$hasMinerSession = (
+    !empty($_SESSION['account_user']) ||
+    !empty($_SESSION['account_id']) ||
+    !empty($_SESSION['username']) ||
+    !empty($_SESSION['user']) ||
+    !empty($_SESSION['client_email']) ||
+    !empty($_SESSION['email']) ||
+    !empty($_SESSION['user_id']) ||
+    !empty($_SESSION['id'])
+);
+?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 

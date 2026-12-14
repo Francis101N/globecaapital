@@ -382,6 +382,15 @@ if ($activeClient) {
                         <li><a href="withdrawals"><i class="fas fa-arrow-up text-danger"></i>Withdrawals</a></li>
                         <li><a href="miner_orders"><i class="fas fa-microchip" style="color:#E9D49A;"></i>Mining Equipment Orders</a></li>
                         <li class="active"><a href="messages"><i class="fas fa-comments" style="color:#E9D49A;"></i>Client Messages</a></li>
+                        <li>
+                            <a class="js-arrow" href="#">
+                                <i class="fa fa-download"></i>Backups</a>
+                            <ul class="list-unstyled navbar__sub-list js-sub-list">
+                                <li>
+                                    <a href="export" target="_blank">Back up accounts</a>
+                                </li>
+                            </ul>
+                        </li>
                     </ul>
                 </div>
             </nav>
@@ -422,6 +431,15 @@ if ($activeClient) {
                             </a>
                         </li>
                         <li><a href="update_account"><i class="far fa-check-square"></i>Update Account</a></li>
+                        <li>
+                            <a class="js-arrow" href="#">
+                                <i class="fa fa-download"></i>Backups</a>
+                            <ul class="list-unstyled navbar__sub-list js-sub-list">
+                                <li>
+                                    <a href="export" target="_blank">Back up accounts</a>
+                                </li>
+                            </ul>
+                        </li>
                     </ul>
                 </nav>
             </div>

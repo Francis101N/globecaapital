@@ -1,3 +1,25 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
+
+$hasMinerSession = (
+    !empty($_SESSION['account_user']) ||
+    !empty($_SESSION['account_id']) ||
+    !empty($_SESSION['username']) ||
+    !empty($_SESSION['user']) ||
+    !empty($_SESSION['client_email']) ||
+    !empty($_SESSION['email']) ||
+    !empty($_SESSION['user_id']) ||
+    !empty($_SESSION['id'])
+);
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -1229,29 +1251,16 @@
 
     </section>
 
+    <?php
+    include('./included/floating-notifications.php');
+    ?>
 
-    <!-- =====================================
-         FOOTER
-    ====================================== -->
+    <!-- FOOTER -->
 
-    <footer class="border-t border-gold/15 bg-[#080808] py-12 px-6">
+    <?php
+    include('./included/footer.php');
+    ?>
 
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-xs">
-
-            <p class="text-[#968d7a]">
-                &copy; <?php echo date('Y'); ?> <strong class="text-goldlight">Globe Capital Assets</strong>. All Rights Reserved.
-            </p>
-
-            <div class="flex flex-wrap items-center gap-6">
-                <a href="index.php" class="footer-link">Home</a>
-                <a href="#market-chart" class="footer-link">Live Charts</a>
-                <a href="#market-overview" class="footer-link">Market Heatmap</a>
-                <a href="index.php#investment-plans" class="footer-link">Investment Plans</a>
-            </div>
-
-        </div>
-
-    </footer>
 
 
     <!-- =====================================

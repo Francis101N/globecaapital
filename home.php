@@ -405,7 +405,7 @@ $hasMinerSession = (
       <div class="reveal-left relative">
         <div class="relative rounded-[30px] overflow-hidden">
           <img
-            src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1100&q=85"
+            src="./assets/img/123fd64be79f92cda8d593cfcf9885c9.jpg"
             alt="Modern global business architecture"
             class="w-full h-[430px] md:h-[550px] object-cover">
 
@@ -1529,6 +1529,7 @@ $hasMinerSession = (
       </a>
     </div>
   </section>
+
 
   <?php
   include('./included/floating-notifications.php');

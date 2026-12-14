@@ -72,26 +72,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $orderStmt->close();
     }
 
-    // Fetch user email and delivery/home address from registration table if available
+    // Fetch client email, full name, and address from registration table
     $email = '';
     $deliveryAddress = '';
+    $clientFullname = $username !== '' ? $username : ($accountId !== '' ? $accountId : 'Client');
 
     if ($username !== '' || $accountId !== '') {
-        $email_stmt = $conn->prepare("SELECT * FROM registration WHERE username = ? OR account_id = ? LIMIT 1");
+        $email_stmt = $conn->prepare("
+            SELECT
+                username,
+                email,
+                address,
+                COALESCE(NULLIF(TRIM(CONCAT_WS(' ', firstname, middlename, surname)), ''), username) AS display_name
+            FROM registration
+            WHERE username = ? OR account_id = ?
+            LIMIT 1
+        ");
         if ($email_stmt) {
             $email_stmt->bind_param("ss", $username, $accountId);
             $email_stmt->execute();
             $email_result = $email_stmt->get_result();
             if ($user = $email_result->fetch_assoc()) {
                 $email = (string)($user['email'] ?? '');
-                if ($username === '') {
-                    $username = (string)($user['username'] ?? '');
+                $deliveryAddress = trim((string)($user['address'] ?? ''));
+                if ($username === '' && !empty($user['username'])) {
+                    $username = (string)$user['username'];
                 }
-                foreach (['delivery_address', 'shipping_address', 'address', 'residential_address', 'street_address'] as $addrCol) {
-                    if (!empty($user[$addrCol])) {
-                        $deliveryAddress = trim((string)$user[$addrCol]);
-                        break;
-                    }
+                if (!empty($user['display_name'])) {
+                    $clientFullname = (string)$user['display_name'];
                 }
             }
             $email_stmt->close();
@@ -110,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->close();
 
             $displayClient = $username !== '' ? $username : ($accountId !== '' ? $accountId : 'Client');
-            $safeUsername = htmlspecialchars($displayClient, ENT_QUOTES, 'UTF-8');
+            $safeGreetingName = htmlspecialchars($clientFullname, ENT_QUOTES, 'UTF-8');
             $safeReference = htmlspecialchars($reference !== '' ? $reference : ('MNR-' . $id), ENT_QUOTES, 'UTF-8');
             $safeMinerName = htmlspecialchars($miner_name, ENT_QUOTES, 'UTF-8');
             $safeMethod = htmlspecialchars($payment_method, ENT_QUOTES, 'UTF-8');
@@ -152,7 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $mail->Password = 'Xk88GHvX3r3LKLd';
 
                     $mail->setFrom('notifications@sovereignnexarcapital.net', 'Globe Capital Assets');
-                    $mail->addAddress($email, $displayClient);
+                    $mail->addAddress($email, $clientFullname);
                     $mail->isHTML(true);
 
                     $mail->Subject = $isApproved
@@ -194,7 +202,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                               <tr>
                                 <td style="padding:26px 28px;">
                                   <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#e9dfc8;">
-                                    Hello <strong style="color:#fffaf0;">' . $safeUsername . '</strong>,
+                                    Hello <strong style="color:#fffaf0;">' . $safeGreetingName . '</strong>,
                                   </p>
                                   <p style="margin:0 0 20px;font-size:13px;line-height:1.65;color:#b6ad99;">
                                     ' . $leadMessage . '

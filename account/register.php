@@ -490,6 +490,15 @@ error_reporting(0);           // Turn off all error reporting
 
         </div>
 
+        <div style="position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999; height: 62px; background-color: #FFFFFF; overflow: hidden; box-sizing: border-box; border-top: 1px solid #d4c39a; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.14), inset 0 -20px 0 0 #f8f6f0; padding: 0px; margin: 0px; width: 100%; text-align: right; line-height: 14px; font-size: 12px; font-feature-settings: normal; text-size-adjust: 100%;">
+            <div style="height: 42px; padding: 0px; margin: 0px; width: 100%;">
+                <iframe src="https://widget.coinlib.io/widget?type=horizontal_v2&theme=light&pref_coin_id=1505&invert_hover=" width="100%" height="42px" scrolling="auto" marginwidth="0" marginheight="0" frameborder="0" border="0" style="border:0;margin:0;padding:0;display:block;"></iframe>
+            </div>
+            <div style="color: #555555; line-height: 14px; font-weight: 400; font-size: 11px; box-sizing: border-box; padding: 3px 10px; width: 100%; font-family: Verdana, Tahoma, Arial, sans-serif; background-color: #f8f6f0; border-top: 1px solid rgba(214, 181, 109, 0.25);">
+                <a href="https://coinlib.io" target="_blank" rel="nofollow" style="font-weight: 600; color: #8a6922; text-decoration: none; font-size: 11px;">Coinlib</a>
+            </div>
+        </div>
+
         <footer class="gca-reg-footer">
             &copy; <?php echo date('Y'); ?> Globe Capital Assets. All Rights Reserved.
         </footer>

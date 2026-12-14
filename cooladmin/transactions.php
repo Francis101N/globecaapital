@@ -360,7 +360,15 @@ $safeAdminEmail = htmlspecialchars((string)($_SESSION['admin_email'] ?? ''), ENT
                                     <path d="M19 9h3"></path>
                                     <path d="M19 15h3"></path>
                                 </svg>
-                                <span>Miners Orders</span>
+                                <span>Mining Equipment Orders</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="messages">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                                <span class="m-2">Client Messages</span>
                             </a>
                         </li>
                         <li>
@@ -433,7 +441,15 @@ $safeAdminEmail = htmlspecialchars((string)($_SESSION['admin_email'] ?? ''), ENT
                                     <path d="M19 9h3"></path>
                                     <path d="M19 15h3"></path>
                                 </svg>
-                                <span>Miners Orders</span>
+                                <span>Mining Equipment Orders</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="messages">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                                <span class="m-2">Client Messages</span>
                             </a>
                         </li>
                         <li>

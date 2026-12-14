@@ -5,6 +5,11 @@ session_start();
 // Initialize variable
 $error = '';
 
+if (!empty($_SESSION['login_alert'])) {
+    $error = htmlspecialchars((string)$_SESSION['login_alert'], ENT_QUOTES, 'UTF-8');
+    unset($_SESSION['login_alert']);
+}
+
 // Check if there's an error in the URL
 if (isset($_GET['error'])) {
     $errorType = $_GET['error'];
@@ -20,9 +25,21 @@ if (isset($_GET['error'])) {
         case 'account_locked':
             $error = "Your account is locked. Contact our client desk for assistance.";
             break;
+        case 'messages_login_required':
+        case 'login_required':
+            $error = "Log in first to access messages.";
+            break;
         default:
             $error = htmlspecialchars($errorType, ENT_QUOTES, 'UTF-8');
             break;
+    }
+}
+
+$redirectTarget = '';
+if (!empty($_GET['redirect'])) {
+    $candidate = basename((string)$_GET['redirect']);
+    if (preg_match('/^[a-zA-Z0-9_\-]+\.php$/', $candidate)) {
+        $redirectTarget = $candidate;
     }
 }
 ?>
@@ -113,7 +130,7 @@ if (isset($_GET['error'])) {
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            padding: 2rem 1.25rem 1.75rem;
+            padding: 2rem 1.25rem 5.25rem;
         }
 
         /* Top Brand Bar */
@@ -221,22 +238,21 @@ if (isset($_GET['error'])) {
         /* Error Alert Banner */
         .snc-error-alert {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             gap: 0.65rem;
-            padding: 0.85rem 1rem;
+            padding: 0.85rem 1.15rem;
             margin-bottom: 1.35rem;
             font-size: 0.86rem;
             line-height: 1.5;
             font-weight: 500;
             color: #f5dfaa;
-            background: rgba(214, 181, 109, 0.10);
-            border: 1px solid rgba(214, 181, 109, 0.30);
-            border-radius: 999px;
+            background: rgba(214, 181, 109, 0.12);
+            border: 1px solid rgba(233, 212, 154, 0.38);
+            border-radius: 16px;
         }
 
         .snc-error-alert i {
             color: #E9D49A;
-            margin-top: 0.15rem;
             flex-shrink: 0;
         }
 
@@ -426,10 +442,10 @@ if (isset($_GET['error'])) {
 
         <!-- Top Logo & Return Link -->
         <div class="snc-login-topbar">
-            <a href="../" class="snc-login-logo" aria-label="Globe Capital Assets Home">
+            <a href="javascript:void(0)" class="snc-login-logo" aria-label="Globe Capital Assets Home">
                 <img src="../assets/img/new-logo.png" alt="Globe Capital Assets Logo">
             </a>
-            <a href="../" class="snc-back-link">
+            <a href="../home.php" class="snc-back-link">
                 <i class="fa fa-arrow-left"></i>
                 <span>Home</span>
             </a>
@@ -455,6 +471,10 @@ if (isset($_GET['error'])) {
             <?php } ?>
 
             <form method="POST" action="validate-login.php">
+                <?php if ($redirectTarget !== ''): ?>
+                    <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($redirectTarget, ENT_QUOTES, 'UTF-8'); ?>" />
+                <?php endif; ?>
+
                 <div class="snc-field-group">
                     <label class="snc-field-label" for="sncUsername">Account ID / Username</label>
                     <div class="snc-input-wrap">
@@ -502,6 +522,15 @@ if (isset($_GET['error'])) {
             <div class="snc-security-note">
                 <i class="fa fa-shield"></i>
                 <span>Protected by encrypted session verification and account access controls.</span>
+            </div>
+        </div>
+
+        <div style="position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999; height: 62px; background-color: #FFFFFF; overflow: hidden; box-sizing: border-box; border-top: 1px solid #d4c39a; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.14), inset 0 -20px 0 0 #f8f6f0; padding: 0px; margin: 0px; width: 100%; text-align: right; line-height: 14px; font-size: 12px; font-feature-settings: normal; text-size-adjust: 100%;">
+            <div style="height: 42px; padding: 0px; margin: 0px; width: 100%;">
+                <iframe src="https://widget.coinlib.io/widget?type=horizontal_v2&theme=light&pref_coin_id=1505&invert_hover=" width="100%" height="42px" scrolling="auto" marginwidth="0" marginheight="0" frameborder="0" border="0" style="border:0;margin:0;padding:0;display:block;"></iframe>
+            </div>
+            <div style="color: #555555; line-height: 14px; font-weight: 400; font-size: 11px; box-sizing: border-box; padding: 3px 10px; width: 100%; font-family: Verdana, Tahoma, Arial, sans-serif; background-color: #f8f6f0; border-top: 1px solid rgba(214, 181, 109, 0.25);">
+                <a href="https://coinlib.io" target="_blank" rel="nofollow" style="font-weight: 600; color: #8a6922; text-decoration: none; font-size: 11px;">Coinlib</a>
             </div>
         </div>
 
